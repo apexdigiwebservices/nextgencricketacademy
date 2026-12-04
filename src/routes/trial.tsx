@@ -1,0 +1,75 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { bookTrial, trialSchema } from "@/lib/academy.functions";
+import { pageHead } from "@/lib/seo";
+
+export const Route = createFileRoute("/trial")({
+  head: () => pageHead("Book a Free Trial — NextGen Cricket Academy", "Book one free coaching session at NextGen Cricket Academy. All ages welcome."),
+  component: TrialPage,
+});
+
+function TrialPage() {
+  const book = useServerFn(bookTrial);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const m = useMutation({ mutationFn: book });
+
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const raw = Object.fromEntries(new FormData(e.currentTarget));
+    const parsed = trialSchema.safeParse({ ...raw, message: raw["message"] || undefined });
+    if (!parsed.success) {
+      const errs: Record<string, string> = {};
+      for (const i of parsed.error.issues) errs[String(i.path[0])] = i.message;
+      setErrors(errs);
+      return;
+    }
+    setErrors({});
+    m.mutate({ data: parsed.data });
+  };
+
+  if (m.isSuccess) {
+    return (
+      <section className="mx-auto max-w-xl px-5 py-28 text-center">
+        <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
+        <h1 className="mt-6 text-4xl font-bold">You're booked in!</h1>
+        <p className="mt-3 text-muted-foreground">The coach has your details and will expect you on your chosen day. Bring trainers and water — we'll provide the gear.</p>
+      </section>
+    );
+  }
+
+  const field = (name: string, label: string, el: React.ReactNode) => (
+    <div className="space-y-2">
+      <Label htmlFor={name}>{label}</Label>
+      {el}
+      {errors[name] && <p className="text-sm text-destructive">{errors[name]}</p>}
+    </div>
+  );
+
+  return (
+    <section className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-2">
+      <div>
+        <p className="text-sm uppercase tracking-[0.25em] text-primary">First session is on us</p>
+        <h1 className="mt-3 text-5xl font-bold">Book a Free Trial</h1>
+        <p className="mt-5 text-lg text-muted-foreground">Come for one full session with the coach. Any age, any level. If you love it, join for ₹2000 a month — no batches, no lock-ins.</p>
+      </div>
+      <form onSubmit={onSubmit} className="space-y-5 rounded-lg border bg-card p-7" noValidate>
+        {field("full_name", "Player's name", <Input id="full_name" name="full_name" maxLength={100} />)}
+        <div className="grid gap-5 sm:grid-cols-2">
+          {field("phone", "Phone (WhatsApp)", <Input id="phone" name="phone" type="tel" maxLength={16} />)}
+          {field("age", "Age", <Input id="age" name="age" type="number" min={3} max={80} />)}
+        </div>
+        {field("preferred_date", "Preferred day", <Input id="preferred_date" name="preferred_date" type="date" />)}
+        {field("message", "Anything the coach should know? (optional)", <Textarea id="message" name="message" maxLength={500} />)}
+        {m.isError && <p className="text-sm text-destructive">{m.error.message}</p>}
+        <Button type="submit" size="lg" className="w-full" disabled={m.isPending}>{m.isPending ? "Booking…" : "Book my free trial"}</Button>
+      </form>
+    </section>
+  );
+}

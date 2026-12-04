@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Sign-in uses Lovable Auth (managed_oidc); never supabase.auth. Why: Cloud data requests carry the Lovable token for RLS.
+- Admin access = `admin` row in `user_roles`, checked via `has_role` in RLS and server functions. Why: roles off the profile prevent self-escalation.
+- Fee maths lives only in `src/lib/fees.ts` (tested in `src/test/fees.test.ts`). Why: one source for due dates on My Page and admin.
+- Coach UPI ID and WhatsApp number live in `src/lib/academy-config.ts`. Why: one place to change payment details.
+- Trial bookings insert server-side with the service-role client; anon has no table access. Why: visitors must never read bookings.
