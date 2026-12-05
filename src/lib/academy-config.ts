@@ -1,12 +1,13 @@
-// Replace with the coach's real details.
 export const ACADEMY = {
   name: "NextGen Cricket Academy",
   short: "NextGen",
-  coachName: "Coach Vikram Rathore",
-  upiId: "nextgen.academy@upi",
-  whatsappNumber: "919800000000", // digits only, with country code
-  phoneDisplay: "+91 98000 00000",
-  address: "NextGen Grounds, Sector 21, Your City",
+  coachName: "Coach Pravin",
+  upiId: "pravinpkalyankar-1@okhdfcbank",
+  whatsappNumber: "919325786808", // digits only, with country code
+  phoneDisplay: "+91 93257 86808",
+  address: "NextGen Cricket Academy, Pune",
+  mapsUrl: "https://maps.app.goo.gl/meZtnsVd4pA8w6oQA",
+  youtubeUrl: "https://youtube.com/@nextgencricketacademypune",
 };
 
 export function upiLink(amount: number, note: string): string {
