@@ -87,6 +87,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   headers: () => ({ "Cache-Control": "private, no-store" }),
   beforeLoad: async () => ({
     session: await getClientSessionFn().catch((error) => {

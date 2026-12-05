@@ -35,3 +35,7 @@ use the editor.
 - Fee maths lives only in `src/lib/fees.ts` (tested in `src/test/fees.test.ts`). Why: one source for due dates on My Page and admin.
 - Coach UPI ID and WhatsApp number live in `src/lib/academy-config.ts`. Why: one place to change payment details.
 - Trial bookings insert server-side with the service-role client; anon has no table access. Why: visitors must never read bookings.
+
+- Student date integrity is enforced by the database insert/update trigger, not client payloads. Why: direct student inserts must not invent joining or payment dates.
+- Trial phone limits and duplicate checks run in a database trigger under a per-phone transaction lock; the public server function discards honeypots. Why: stateless servers and concurrent requests must not bypass abuse controls.
+- Sitemap URLs derive from required staticData.sitemap route decisions. Why: private pages stay excluded and new pages must explicitly opt in.

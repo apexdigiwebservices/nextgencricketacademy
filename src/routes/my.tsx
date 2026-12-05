@@ -14,11 +14,15 @@ import { MONTHLY_FEE_INR, daysUntilDue, monthsPracticing, nextDueDate, todayIso 
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/my")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>) => ({
     ...(typeof s["error"] === "string" ? { error: s["error"] } : {}),
     ...(typeof s["error_description"] === "string" ? { error_description: s["error_description"] } : {}),
   }),
-  head: () => pageHead("My Page — NextGen Cricket Academy", "See your practice months, fee due date and pay your fee."),
+  head: () => {
+    const head = pageHead("My Page — NextGen Cricket Academy", "See your practice months, fee due date and pay your fee.");
+    return { meta: [...head.meta, { name: "robots", content: "noindex, nofollow" }] };
+  },
   component: MyPage,
 });
 

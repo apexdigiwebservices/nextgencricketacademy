@@ -6,10 +6,15 @@ import { lovable } from "@/integrations/lovable-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getAdminData, markPaid, setTrialStatus } from "@/lib/academy.functions";
+import { pageHead } from "@/lib/seo";
 import { daysUntilDue, monthsPracticing, nextDueDate, todayIso } from "@/lib/fees";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Coach Admin — NextGen" }, { name: "robots", content: "noindex, nofollow" }] }),
+  staticData: { sitemap: false },
+  head: () => {
+    const head = pageHead("Coach Admin — NextGen Cricket Academy", "Private student and free-trial management for the NextGen coach.");
+    return { meta: [...head.meta, { name: "robots", content: "noindex, nofollow" }] };
+  },
   component: AdminPage,
 });
 

@@ -7,10 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { bookTrial, trialSchema } from "@/lib/academy.functions";
+import { bookTrial } from "@/lib/academy.functions";
+import { trialSchema } from "@/lib/trial-validation";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/trial")({
+  staticData: { sitemap: true },
   head: () => pageHead("Book a Free Trial — NextGen Cricket Academy", "Book one free coaching session at NextGen Cricket Academy. All ages welcome."),
   component: TrialPage,
 });
@@ -60,6 +62,10 @@ function TrialPage() {
         <p className="mt-5 text-lg text-muted-foreground">Come for one full session with the coach. Any age, any level. If you love it, join for ₹2000 a month — no batches, no lock-ins.</p>
       </div>
       <form onSubmit={onSubmit} className="space-y-5 rounded-lg border bg-card p-7" noValidate>
+        <div hidden aria-hidden="true">
+          <Label htmlFor="website">Website</Label>
+          <Input id="website" name="website" autoComplete="off" tabIndex={-1} maxLength={500} />
+        </div>
         {field("full_name", "Player's name", <Input id="full_name" name="full_name" maxLength={100} />)}
         <div className="grid gap-5 sm:grid-cols-2">
           {field("phone", "Phone (WhatsApp)", <Input id="phone" name="phone" type="tel" maxLength={16} />)}

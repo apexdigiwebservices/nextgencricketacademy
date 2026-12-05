@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CoachRouteImport } from './routes/coach'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as MyRouteImport } from './routes/my'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TournamentRouteImport } from './routes/tournament'
 import { Route as TrialRouteImport } from './routes/trial'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
@@ -43,6 +44,11 @@ const MyRoute = MyRouteImport.update({
   path: '/my',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TournamentRoute = TournamentRouteImport.update({
   id: '/tournament',
   path: '/tournament',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/coach': typeof CoachRoute
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/coach': typeof CoachRoute
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/coach': typeof CoachRoute
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/coach'
     | '/events'
     | '/my'
+    | '/sitemap.xml'
     | '/tournament'
     | '/trial'
     | '/api/auth/$'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/coach'
     | '/events'
     | '/my'
+    | '/sitemap.xml'
     | '/tournament'
     | '/trial'
     | '/api/auth/$'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/coach'
     | '/events'
     | '/my'
+    | '/sitemap.xml'
     | '/tournament'
     | '/trial'
     | '/api/auth/$'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   CoachRoute: typeof CoachRoute
   EventsRoute: typeof EventsRoute
   MyRoute: typeof MyRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TournamentRoute: typeof TournamentRoute
   TrialRoute: typeof TrialRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tournament': {
       id: '/tournament'
       path: '/tournament'
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   CoachRoute: CoachRoute,
   EventsRoute: EventsRoute,
   MyRoute: MyRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TournamentRoute: TournamentRoute,
   TrialRoute: TrialRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

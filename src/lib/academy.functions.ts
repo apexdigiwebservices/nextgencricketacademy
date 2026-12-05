@@ -2,23 +2,17 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-export const trialSchema = z.object({
-  full_name: z.string().trim().min(2, "Enter your name").max(100),
-  phone: z.string().trim().regex(/^[0-9+\-\s]{8,16}$/, "Enter a valid phone number"),
-  age: z.coerce.number().int().min(3, "Age looks too low").max(80, "Age looks too high"),
-  preferred_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date"),
-  message: z.string().trim().max(500).optional(),
-});
+import { trialSchema, isTrialHoneypotFilled, trialBookingError } from "@/lib/trial-validation";
 
 export const bookTrial = createServerFn({ method: "POST" })
   .inputValidator((d) => trialSchema.parse(d))
   .handler(async ({ data }) => {
+    if (isTrialHoneypotFilled(data)) return { ok: true };
+    const { website: _website, ...booking } = data;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("trial_bookings").insert({ ...data, message: data.message ?? null });
-    if (error) {
-      console.error(error);
-      throw new Error("Could not save your booking. Please try again.");
-    }
+    // The insert trigger serializes checks per phone across server instances.
+    const { error } = await supabaseAdmin.from("trial_bookings").insert({ ...booking, message: booking.message ?? null });
+    if (error) throw new Error(trialBookingError(error.message));
     return { ok: true };
   });
 
