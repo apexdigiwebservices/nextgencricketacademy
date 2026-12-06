@@ -12,6 +12,7 @@ import { getMyStudent, registerStudent } from "@/lib/academy.functions";
 import { ACADEMY, upiLink, whatsappLink } from "@/lib/academy-config";
 import { MONTHLY_FEE_INR, daysUntilDue, monthsPracticing, nextDueDate, todayIso } from "@/lib/fees";
 import { pageHead } from "@/lib/seo";
+import { startSignIn } from "@/lib/sign-in";
 
 export const Route = createFileRoute("/my")({
   staticData: { sitemap: false },
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/my")({
     ...(typeof s["error_description"] === "string" ? { error_description: s["error_description"] } : {}),
   }),
   head: () => {
-    const head = pageHead("My Page — NextGen Cricket Academy", "See your practice months, fee due date and pay your fee.");
+    const head = pageHead("My Page — NextGen Cricket Academy", "Check your months of practice, next fee due date and pay your NextGen Cricket Academy fee by UPI.");
     return { meta: [...head.meta, { name: "robots", content: "noindex, nofollow" }] };
   },
   component: MyPage,
@@ -33,10 +34,10 @@ function MyPage() {
   const search = Route.useSearch();
   const router = useRouter();
   const signIn = () => {
-    void lovable.auth.signIn({ callbackURL: "/my", errorCallbackURL: "/my", locale: "en" }).then((r) => { if (!r?.error) void router.invalidate(); });
+    startSignIn({ callbackURL: "/my", errorCallbackURL: "/my", onDone: () => void router.invalidate() });
   };
   const signUp = () => {
-    void lovable.auth.signUp({ callbackURL: "/my", errorCallbackURL: "/my", locale: "en" }).then((r) => { if (!r?.error) void router.invalidate(); });
+    startSignIn({ callbackURL: "/my", errorCallbackURL: "/my", signUp: true, onDone: () => void router.invalidate() });
   };
 
   if (!session) {

@@ -7,7 +7,7 @@ import { MONTHLY_FEE_INR } from "@/lib/fees";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => pageHead("NextGen Cricket Academy — Where Champions Are Made", "Cricket coaching for every age. One plan, ₹2000 a month, no batches. Book your free trial today."),
+  head: () => pageHead("NextGen Cricket Academy Pune — Coaching for All Ages", "NextGen Cricket Academy in Pune offers cricket coaching for every age at ₹2000 a month with no batches. Book your free trial session today."),
   component: Index,
 });
 

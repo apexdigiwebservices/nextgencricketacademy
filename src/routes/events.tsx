@@ -3,7 +3,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/events")({
   staticData: { sitemap: true },
-  head: () => pageHead("Events — NextGen Cricket Academy", "Camps, workshops and match days at NextGen Cricket Academy."),
+  head: () => pageHead("Events — NextGen Cricket Academy", "Camps, workshops and match days at NextGen Cricket Academy, Pune. See upcoming events and announcements for players of all ages."),
   component: EventsPage,
 });
 

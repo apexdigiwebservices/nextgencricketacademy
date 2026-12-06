@@ -13,7 +13,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/trial")({
   staticData: { sitemap: true },
-  head: () => pageHead("Book a Free Trial — NextGen Cricket Academy", "Book one free coaching session at NextGen Cricket Academy. All ages welcome."),
+  head: () => pageHead("Book a Free Trial — NextGen Cricket Academy", "Book a free cricket coaching session at NextGen Cricket Academy in Pune. All ages and levels welcome. Fill in the form and the coach will confirm."),
   component: TrialPage,
 });
 

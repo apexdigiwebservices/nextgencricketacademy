@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getAdminData, markPaid, setTrialStatus } from "@/lib/academy.functions";
 import { pageHead } from "@/lib/seo";
+import { startSignIn } from "@/lib/sign-in";
 import { daysUntilDue, monthsPracticing, nextDueDate, todayIso } from "@/lib/fees";
 
 export const Route = createFileRoute("/admin")({
@@ -28,7 +29,7 @@ function AdminPage() {
       <section className="mx-auto max-w-md px-5 py-28 text-center">
         <h1 className="text-4xl font-bold">Coach login</h1>
         <p className="mt-3 text-muted-foreground">This area is private to the academy.</p>
-        <Button className="mt-8" size="lg" onClick={() => { void lovable.auth.signIn({ callbackURL: "/admin", errorCallbackURL: "/my", locale: "en" }).then((r) => { if (!r?.error) void router.invalidate(); }); }}>Log in</Button>
+        <Button className="mt-8" size="lg" onClick={() => { startSignIn({ callbackURL: "/admin", errorCallbackURL: "/my", onDone: () => void router.invalidate() }); }}>Log in</Button>
       </section>
     );
   }

@@ -104,12 +104,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "NextGen Cricket Academy" },
       { name: "description", content: "Cricket coaching for all ages at ₹2000/month. Book a free trial at NextGen Academy." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "NextGen Cricket Academy" },
       { property: "og:title", content: "NextGen Cricket Academy" },
       { property: "og:description", content: "Cricket coaching for all ages at ₹2000/month. Book a free trial at NextGen Academy." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {

@@ -4,7 +4,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/tournament")({
   staticData: { sitemap: true },
-  head: () => pageHead("Tournament — NextGen Cricket Academy", "Confirmed tournament announcements from NextGen Cricket Academy."),
+  head: () => pageHead("Tournament — NextGen Cricket Academy", "Tournament news from NextGen Cricket Academy, Pune. Dates, formats and entry details will be posted here once confirmed."),
   component: TournamentPage,
 });
 

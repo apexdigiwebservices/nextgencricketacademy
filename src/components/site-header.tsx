@@ -1,7 +1,9 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Phone, MapPin, Youtube } from "lucide-react";
 import { lovable } from "@/integrations/lovable-client";
+import { startSignIn } from "@/lib/sign-in";
+import { ACADEMY } from "@/lib/academy-config";
 import { Button } from "@/components/ui/button";
 
 const links = [
@@ -17,9 +19,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   const signIn = () => {
-    void lovable.auth.signIn({ callbackURL: "/my", errorCallbackURL: "/my", locale: "en" }).then((r) => {
-      if (!r?.error) void router.invalidate();
-    });
+    startSignIn({ callbackURL: "/my", errorCallbackURL: "/my", onDone: () => void router.invalidate() });
   };
 
   return (
@@ -76,7 +76,12 @@ export function SiteFooter() {
         </div>
         <div className="text-sm opacity-70">
           <p>© {new Date().getFullYear()} NextGen Cricket Academy</p>
-          <Link to="/admin" className="mt-2 inline-block underline-offset-4 hover:underline">Coach login</Link>
+          <ul className="mt-3 flex flex-col gap-2">
+            <li><a href={`tel:+${ACADEMY.whatsappNumber}`} className="inline-flex items-center gap-2 hover:underline"><Phone className="h-4 w-4" />{ACADEMY.phoneDisplay}</a></li>
+            <li><a href={ACADEMY.mapsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline"><MapPin className="h-4 w-4" />Get directions</a></li>
+            <li><a href={ACADEMY.youtubeUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline"><Youtube className="h-4 w-4" />YouTube channel</a></li>
+          </ul>
+          <Link to="/admin" className="mt-4 inline-block underline-offset-4 hover:underline">Coach login</Link>
         </div>
       </div>
     </footer>

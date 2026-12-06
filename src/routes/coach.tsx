@@ -6,7 +6,7 @@ import { ACADEMY } from "@/lib/academy-config";
 
 export const Route = createFileRoute("/coach")({
   staticData: { sitemap: true },
-  head: () => pageHead("The Coach — NextGen Cricket Academy", `Meet ${ACADEMY.coachName}, head coach at NextGen Cricket Academy.`),
+  head: () => pageHead("The Coach — NextGen Cricket Academy", `Meet ${ACADEMY.coachName}, head coach at NextGen Cricket Academy in Pune. Message on WhatsApp or call to start your cricket coaching.`),
   component: CoachPage,
 });
 
