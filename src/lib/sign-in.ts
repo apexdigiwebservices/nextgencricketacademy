@@ -3,7 +3,7 @@ import { lovable } from "@/integrations/lovable-client";
 
 type Opts = { callbackURL: string; errorCallbackURL: string; signUp?: boolean; onDone?: () => void };
 
-const FRIENDLY = "We couldn't sign you in. Please allow pop-ups for this site and try again, or use the email code option.";
+const FRIENDLY = "We couldn't sign you in. Please try again.";
 
 // Must be called directly inside a click handler so the browser allows the sign-in popup.
 export function startSignIn({ callbackURL, errorCallbackURL, signUp, onDone }: Opts) {

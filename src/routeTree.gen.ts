@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CoachRouteImport } from './routes/coach'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as MyRouteImport } from './routes/my'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TournamentRouteImport } from './routes/tournament'
 import { Route as TrialRouteImport } from './routes/trial'
@@ -34,6 +36,11 @@ const CoachRoute = CoachRouteImport.update({
   path: '/coach',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsRoute = EventsRouteImport.update({
   id: '/events',
   path: '/events',
@@ -42,6 +49,11 @@ const EventsRoute = EventsRouteImport.update({
 const MyRoute = MyRouteImport.update({
   id: '/my',
   path: '/my',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -69,8 +81,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/coach': typeof CoachRoute
+  '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
@@ -80,8 +94,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/coach': typeof CoachRoute
+  '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
@@ -92,8 +108,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/coach': typeof CoachRoute
+  '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
@@ -105,8 +123,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/coach'
+    | '/contact'
     | '/events'
     | '/my'
+    | '/privacy'
     | '/sitemap.xml'
     | '/tournament'
     | '/trial'
@@ -116,8 +136,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/coach'
+    | '/contact'
     | '/events'
     | '/my'
+    | '/privacy'
     | '/sitemap.xml'
     | '/tournament'
     | '/trial'
@@ -127,8 +149,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/coach'
+    | '/contact'
     | '/events'
     | '/my'
+    | '/privacy'
     | '/sitemap.xml'
     | '/tournament'
     | '/trial'
@@ -139,8 +163,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   CoachRoute: typeof CoachRoute
+  ContactRoute: typeof ContactRoute
   EventsRoute: typeof EventsRoute
   MyRoute: typeof MyRoute
+  PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TournamentRoute: typeof TournamentRoute
   TrialRoute: typeof TrialRoute
@@ -170,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoachRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events': {
       id: '/events'
       path: '/events'
@@ -182,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: '/my'
       fullPath: '/my'
       preLoaderRoute: typeof MyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -219,8 +259,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   CoachRoute: CoachRoute,
+  ContactRoute: ContactRoute,
   EventsRoute: EventsRoute,
   MyRoute: MyRoute,
+  PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TournamentRoute: TournamentRoute,
   TrialRoute: TrialRoute,

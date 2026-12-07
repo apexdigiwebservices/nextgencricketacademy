@@ -1,6 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, Phone, MapPin, Youtube, CircleUser, MessageCircle, LayoutDashboard, CalendarCheck, UserCog, LogOut, Home } from "lucide-react";
+import { Menu, X, Phone, MapPin, Youtube, CircleUser, MessageCircle, LayoutDashboard, CalendarCheck, LogOut, Home } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { getIsAdmin } from "@/lib/academy.functions";
@@ -98,12 +98,6 @@ function AccountSheet({ open, onOpenChange, signedIn, session, onAuthChange }: {
       toast.success("Signed out successfully"); close(); onAuthChange();
     }).catch(() => toast.error("We couldn't sign you out. Please try again."));
   };
-  const manage = () => {
-    void Promise.resolve(lovable.auth.openAccount({ locale: "en" })).then((r) => {
-      if (r && typeof r === "object" && "error" in r && r.error) toast.error("We couldn't open your account page. Please try again.");
-      else close();
-    }).catch(() => toast.error("We couldn't open your account page. Please try again."));
-  };
   const name = session?.user?.name || session?.user?.email || "Student";
 
   return (
@@ -127,7 +121,6 @@ function AccountSheet({ open, onOpenChange, signedIn, session, onAuthChange }: {
               <Link to="/trial" onClick={close} className={itemCls}><CalendarCheck className="h-4 w-4 text-gold" />Book a Free Trial</Link>
               <Link to="/contact" onClick={close} className={itemCls}><MessageCircle className="h-4 w-4 text-gold" />Contact</Link>
               {isAdmin && <Link to="/admin" onClick={close} className={itemCls}><LayoutDashboard className="h-4 w-4 text-gold" />Coach dashboard{unseen > 0 && <span aria-label={`${unseen} new enrollments`} className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-white">{unseen}</span>}</Link>}
-              <button type="button" onClick={manage} className={`${itemCls} text-left`}><UserCog className="h-4 w-4 text-gold" />Manage account</button>
               <button type="button" onClick={signOut} className={`${itemCls} text-left`}><LogOut className="h-4 w-4 text-gold" />Sign out</button>
             </>
           ) : (

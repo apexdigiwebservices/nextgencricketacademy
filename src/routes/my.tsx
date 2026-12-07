@@ -85,7 +85,6 @@ function StudentArea({ email, name }: { email: string | undefined; name: string 
 
   const accountBar = (
     <div className="flex flex-wrap gap-2">
-      <Button variant="outline" size="sm" onClick={() => { void lovable.auth.openAccount({ locale: "en" }); }}>Manage account</Button>
       <Button variant="ghost" size="sm" onClick={() => { void lovable.auth.signOut({ callbackURL: "/" }).then(() => router.invalidate()); }}>Sign out</Button>
     </div>
   );

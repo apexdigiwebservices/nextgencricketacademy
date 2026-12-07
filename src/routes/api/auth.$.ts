@@ -1,18 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-async function handle(request: Request) {
-  const { lovable } = await import("@/integrations/lovable.server");
-  const routes = lovable.auth.routes();
-  const handler = request.method === "GET" ? routes.server.handlers.GET : routes.server.handlers.POST;
-  return handler({ request });
-}
-
+// Lovable Auth OIDC callbacks — not used with Supabase OAuth.
+// Supabase redirects directly to the callbackURL specified in signInWithOAuth.
 export const Route = createFileRoute("/api/auth/$")({
   staticData: { sitemap: false },
   server: {
     handlers: {
-      GET: ({ request }) => handle(request),
-      POST: ({ request }) => handle(request),
+      GET: () => new Response(null, { status: 302, headers: { Location: "/" } }),
+      POST: () => new Response(null, { status: 302, headers: { Location: "/" } }),
     },
   },
 });
