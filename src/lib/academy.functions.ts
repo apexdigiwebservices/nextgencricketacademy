@@ -93,3 +93,23 @@ export const markEnrollmentSeen = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not mark as seen");
     return { ok: true };
   });
+
+export const updateStudent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      id: z.string().uuid(),
+      full_name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
+      phone: z.string().trim().max(20),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: ok } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (ok !== true) throw new Error("Not allowed");
+    const { error } = await context.supabase
+      .from("students")
+      .update({ full_name: data.full_name, phone: data.phone })
+      .eq("id", data.id);
+    if (error) throw new Error("Could not update student");
+    return { ok: true };
+  });

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
+import { ACADEMY } from "@/lib/academy-config";
 
-const BASE_URL = "https://nextgencricketacademy.lovable.app";
+const BASE_URL = ACADEMY.siteUrl;
 
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },

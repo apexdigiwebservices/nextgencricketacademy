@@ -1,19 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { bookTrial } from "@/lib/academy.functions";
+import { ACADEMY, whatsappLink } from "@/lib/academy-config";
 import { trialSchema } from "@/lib/trial-validation";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/trial")({
   staticData: { sitemap: true },
-  head: () => pageHead("Book a Free Trial — NextGen Cricket Academy", "Book a free cricket coaching session at NextGen Cricket Academy in Pune. All ages and levels welcome. Fill in the form and the coach will confirm."),
+  head: () => pageHead("Book a Free Trial — NextGen Cricket Academy", "Book a free cricket coaching session at NextGen Cricket Academy in Pune. All ages and levels welcome. Fill in the form and the coach will confirm.", "/trial"),
   component: TrialPage,
 });
 
@@ -42,6 +43,11 @@ function TrialPage() {
         <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
         <h1 className="mt-6 text-4xl font-bold">You're booked in!</h1>
         <p className="mt-3 text-muted-foreground">The coach has your details and will expect you on your chosen day. Bring trainers and water.</p>
+        <Button asChild size="lg" className="mt-8">
+          <a href={whatsappLink("Hi Coach Pravin, I just booked a free trial at NextGen Cricket Academy.")} target="_blank" rel="noreferrer">
+            <MessageCircle className="mr-2 h-4 w-4" />Message the coach on WhatsApp
+          </a>
+        </Button>
       </section>
     );
   }
@@ -59,7 +65,7 @@ function TrialPage() {
       <div>
         <p className="text-sm uppercase tracking-[0.25em] text-primary">First session is on us</p>
         <h1 className="mt-3 text-5xl font-bold">Book a Free Trial</h1>
-        <p className="mt-5 text-lg text-muted-foreground">Come for one full session with the coach. Any age, any level. If you love it, join for ₹2000 a month — no batches, no lock-ins.</p>
+        <p className="mt-5 text-lg text-muted-foreground">Come for one full session with the coach. Any age, any level. If you love it, join for ₹2000 a month — no batches.</p>
       </div>
       <form onSubmit={onSubmit} className="space-y-5 rounded-lg border bg-card p-7" noValidate>
         <div hidden aria-hidden="true">
@@ -76,7 +82,7 @@ function TrialPage() {
         <div className="space-y-2">
           <div className="flex items-start gap-3">
             <input id="consent" name="consent" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-primary" />
-            <Label htmlFor="consent" className="font-normal leading-snug">If the player is under 18, a parent or guardian agrees to this booking and to the academy storing these details.</Label>
+            <Label htmlFor="consent" className="font-normal leading-snug">If the player is under 18, a parent or guardian agrees to this booking and to the academy storing these details. <Link to="/privacy" className="underline underline-offset-2">Privacy notice</Link>.</Label>
           </div>
           {errors["consent"] && <p className="text-sm text-destructive">{errors["consent"]}</p>}
         </div>

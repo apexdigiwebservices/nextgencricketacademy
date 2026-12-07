@@ -7,14 +7,14 @@ import { MONTHLY_FEE_INR } from "@/lib/fees";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => pageHead("NextGen Cricket Academy Pune — Coaching for All Ages", "NextGen Cricket Academy in Pune offers cricket coaching for every age at ₹2000 a month with no batches. Book your free trial session today."),
+  head: () => pageHead("NextGen Cricket Academy Pune — Coaching for All Ages", "NextGen Cricket Academy in Pune offers cricket coaching for every age at ₹2000 a month with no batches. Book your free trial session today.", "/"),
   component: Index,
 });
 
 const pillars = [
-  { icon: Shield, title: "Discipline", text: "Every session starts on time and ends with intent. Habits build cricketers." },
-  { icon: Target, title: "Technique", text: "Grip, stance, release — the foundations of a player's game." },
-  { icon: Brain, title: "Mindset", text: "Pressure drills and match simulation so nerves turn into focus." },
+  { icon: Shield, title: "Discipline", text: "Discipline is what separates consistent cricketers from occasional ones." },
+  { icon: Target, title: "Technique", text: "Sound technique is the foundation every cricketer builds their game on." },
+  { icon: Brain, title: "Mindset", text: "A strong mindset helps players perform at their best when it matters." },
 ];
 
 const planDetails = ["₹2000 per month", "All ages welcome", "No batches", "Fees every 30 days"];
@@ -23,12 +23,12 @@ function Index() {
   return (
     <>
       <section className="relative flex min-h-[88vh] items-end overflow-hidden bg-navy text-navy-foreground">
-        <img src={hero.url} alt="Batsman playing a cover drive under floodlights" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-60" />
+        <img src={hero.url} alt="Batsman playing a cover drive under floodlights" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-60" />
         <div className="absolute inset-0 bg-linear-to-t from-navy via-navy/60 to-transparent" />
         <div className="relative mx-auto w-full max-w-7xl px-5 pb-16 animate-rise">
           <p className="text-sm uppercase tracking-[0.3em] text-gold">NextGen Cricket Academy</p>
-          <h1 className="mt-4 max-w-3xl text-5xl font-bold leading-[1.05] md:text-7xl">Where Champions Are Made</h1>
-          <p className="mt-5 max-w-xl text-lg opacity-85">Cricket coaching for every age and experience level. No batches. Train when you're ready.</p>
+          <h1 className="mt-4 max-w-3xl text-5xl font-bold leading-[1.05] md:text-7xl">Develop Your Game</h1>
+          <p className="mt-5 max-w-xl text-lg opacity-85">Cricket coaching for every age and experience level. No batches.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg"><Link to="/trial">Book a Free Trial</Link></Button>
             <Button asChild size="lg" variant="outline" className="border-navy-foreground/40 bg-transparent text-navy-foreground hover:bg-navy-foreground/10 hover:text-navy-foreground">

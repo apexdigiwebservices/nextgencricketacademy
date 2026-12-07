@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 const links = [
   { to: "/", label: "Academy" },
   { to: "/coach", label: "Coach" },
+  { to: "/contact", label: "Contact" },
   { to: "/events", label: "Events" },
   { to: "/tournament", label: "Tournament" },
 ] as const;
@@ -23,6 +24,12 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   const [accountOpen, setAccountOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [open]);
   return (
     <header className="sticky top-0 z-50 border-b border-navy-foreground/10 bg-navy/95 text-navy-foreground backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
@@ -48,17 +55,17 @@ export function SiteHeader() {
           >
             <CircleUser className="h-5 w-5" />
           </button>
-          <button className="md:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>
+          <button type="button" className="md:hidden h-9 w-9 flex items-center justify-center rounded" aria-label="Menu" onClick={() => setOpen(!open)}>
             {open ? <X /> : <Menu />}
           </button>
         </div>
       </div>
       {open && (
-        <nav className="flex flex-col gap-4 border-t border-navy-foreground/10 px-5 py-5 md:hidden" onClick={() => setOpen(false)}>
+        <nav className="flex flex-col border-t border-navy-foreground/10 px-5 py-2 md:hidden" onClick={() => setOpen(false)}>
           {links.map((l) => (
-            <Link key={l.to} to={l.to}>{l.label}</Link>
+            <Link key={l.to} to={l.to} className="flex min-h-[44px] items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{l.label}</Link>
           ))}
-          <Link to="/trial" className="text-gold">Book a Free Trial</Link>
+          <Link to="/trial" className="flex min-h-[44px] items-center text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Book a Free Trial</Link>
         </nav>
       )}
       <AccountSheet open={accountOpen} onOpenChange={setAccountOpen} signedIn={!!session} session={session} onAuthChange={() => void router.invalidate()} />
@@ -88,7 +95,7 @@ function AccountSheet({ open, onOpenChange, signedIn, session, onAuthChange }: {
   const signOut = () => {
     void lovable.auth.signOut({ callbackURL: "/" }).then((r) => {
       if (r && typeof r === "object" && "error" in r && r.error) { toast.error("We couldn't sign you out. Please try again."); return; }
-      close(); onAuthChange();
+      toast.success("Signed out successfully"); close(); onAuthChange();
     }).catch(() => toast.error("We couldn't sign you out. Please try again."));
   };
   const manage = () => {
@@ -118,6 +125,7 @@ function AccountSheet({ open, onOpenChange, signedIn, session, onAuthChange }: {
             <>
               <Link to="/my" onClick={close} className={itemCls}><Home className="h-4 w-4 text-gold" />My Page</Link>
               <Link to="/trial" onClick={close} className={itemCls}><CalendarCheck className="h-4 w-4 text-gold" />Book a Free Trial</Link>
+              <Link to="/contact" onClick={close} className={itemCls}><MessageCircle className="h-4 w-4 text-gold" />Contact</Link>
               {isAdmin && <Link to="/admin" onClick={close} className={itemCls}><LayoutDashboard className="h-4 w-4 text-gold" />Coach dashboard{unseen > 0 && <span aria-label={`${unseen} new enrollments`} className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-white">{unseen}</span>}</Link>}
               <button type="button" onClick={manage} className={`${itemCls} text-left`}><UserCog className="h-4 w-4 text-gold" />Manage account</button>
               <button type="button" onClick={signOut} className={`${itemCls} text-left`}><LogOut className="h-4 w-4 text-gold" />Sign out</button>
@@ -145,21 +153,22 @@ export function SiteFooter() {
     <footer className="bg-navy text-navy-foreground">
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 md:grid-cols-3">
         <div>
-          <p className="font-display text-2xl">Next<span className="text-gold">Gen</span> Cricket Academy</p>
+          <Link to="/" className="font-display text-2xl hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Next<span className="text-gold">Gen</span> Cricket Academy</Link>
           <p className="mt-3 max-w-xs text-sm opacity-70">One programme for every age. ₹2000 a month. No batches — come when you train best.</p>
         </div>
         <div className="flex flex-col gap-2 text-sm opacity-80">
-          {links.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}
-          <Link to="/trial">Free Trial</Link>
+          {links.map((l) => <Link key={l.to} to={l.to} className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{l.label}</Link>)}
+          <Link to="/trial" className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Free Trial</Link>
         </div>
         <div className="text-sm opacity-70">
           <p>© {new Date().getFullYear()} NextGen Cricket Academy</p>
           <ul className="mt-3 flex flex-col gap-2">
-            <li><a href={`tel:+${ACADEMY.whatsappNumber}`} className="inline-flex items-center gap-2 hover:underline"><Phone className="h-4 w-4" />{ACADEMY.phoneDisplay}</a></li>
-            <li><a href={ACADEMY.mapsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline"><MapPin className="h-4 w-4" />Get directions</a></li>
-            <li><a href={ACADEMY.youtubeUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline"><Youtube className="h-4 w-4" />YouTube channel</a></li>
+            <li><a href={`tel:+${ACADEMY.whatsappNumber}`} className="inline-flex items-center gap-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"><Phone className="h-4 w-4" />{ACADEMY.phoneDisplay}</a></li>
+            <li><a href={ACADEMY.mapsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"><MapPin className="h-4 w-4" />Get directions</a></li>
+            <li><a href={ACADEMY.youtubeUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"><Youtube className="h-4 w-4" />YouTube channel</a></li>
           </ul>
-          <Link to="/admin" className="mt-4 inline-block underline-offset-4 hover:underline">Coach login</Link>
+          <Link to="/admin" className="mt-4 inline-block underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Coach login</Link>
+          <Link to="/privacy" className="mt-2 inline-block underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Privacy notice</Link>
         </div>
       </div>
     </footer>

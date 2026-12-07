@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useRouter, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -105,7 +105,7 @@ function StudentArea({ email, name }: { email: string | undefined; name: string 
           <div className="space-y-2">
             <div className="flex items-start gap-3">
               <input id="enroll-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-primary" />
-              <Label htmlFor="enroll-consent" className="font-normal leading-snug">If the student is under 18, a parent or guardian agrees to enroll them and to the academy storing these details.</Label>
+              <Label htmlFor="enroll-consent" className="font-normal leading-snug">If the student is under 18, a parent or guardian agrees to enroll them and to the academy storing these details. <Link to="/privacy" className="underline underline-offset-2">Privacy notice</Link>.</Label>
             </div>
             {err("consent")}
           </div>
