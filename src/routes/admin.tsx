@@ -5,8 +5,10 @@ import { toast } from "sonner";
 import { lovable } from "@/integrations/lovable-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getAdminData, markPaid, setTrialStatus } from "@/lib/academy.functions";
+import { getAdminData, markEnrollmentSeen, markPaid, setTrialStatus } from "@/lib/academy.functions";
 import { pageHead } from "@/lib/seo";
+import { ACADEMY } from "@/lib/academy-config";
+import { unseenCount, welcomeWhatsappLink } from "@/lib/enrollment";
 import { startSignIn } from "@/lib/sign-in";
 import { daysUntilDue, monthsPracticing, nextDueDate, todayIso } from "@/lib/fees";
 
@@ -40,10 +42,12 @@ function AdminArea() {
   const load = useServerFn(getAdminData);
   const pay = useServerFn(markPaid);
   const status = useServerFn(setTrialStatus);
+  const seen = useServerFn(markEnrollmentSeen);
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["admin"], queryFn: () => load() });
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin"] });
   const payM = useMutation({ mutationFn: pay, onSuccess: () => { toast.success("Marked as paid"); void refresh(); }, onError: (e) => toast.error(e.message) });
+  const seenM = useMutation({ mutationFn: seen, onSuccess: refresh, onError: (e) => toast.error(e.message) });
   const stM = useMutation({ mutationFn: status, onSuccess: refresh, onError: (e) => toast.error(e.message) });
 
   if (q.isPending) return <p className="px-5 py-28 text-center text-muted-foreground">Loading…</p>;
@@ -59,12 +63,36 @@ function AdminArea() {
   }
 
   const today = todayIso();
+  const fresh = q.data.students.filter((s) => !s.enrollment_seen);
+  const newCount = unseenCount(q.data.students);
   const upcoming = q.data.trials.filter((t) => t.status === "upcoming");
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-14">
-      <h1 className="text-4xl font-bold">Coach dashboard</h1>
-      <p className="mt-1 text-muted-foreground">{q.data.students.length} students · {upcoming.length} upcoming free trials</p>
+      <h1 className="text-4xl font-bold">Coach dashboard{newCount > 0 && <Badge variant="destructive" className="ml-3 align-middle text-sm">{newCount} new</Badge>}</h1>
+      <p className="mt-1 text-muted-foreground">{q.data.students.length} students · {newCount} new enrollments · {upcoming.length} upcoming free trials</p>
+
+      <div className={`mt-8 rounded-lg border-2 p-6 ${fresh.length ? "border-destructive/60 bg-destructive/5" : "bg-card"}`}>
+        <h2 className="text-2xl font-semibold">New enrollments</h2>
+        {fresh.length === 0 ? (
+          <p className="mt-2 text-muted-foreground">No new enrollments. You're all caught up.</p>
+        ) : (
+          <ul className="mt-4 divide-y">
+            {fresh.map((s) => (
+              <li key={s.id} className="grid grid-cols-[minmax(0,1fr)] gap-3 py-3 sm:flex sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="font-medium"><Badge variant="destructive" className="mr-2">New</Badge>{s.full_name}</p>
+                  <p className="text-sm text-muted-foreground">{s.phone ?? "No phone"} · enrolled {fmt(s.created_at)}</p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  {s.phone && <Button asChild size="sm"><a href={welcomeWhatsappLink(s.phone, s.full_name, ACADEMY.coachName)} target="_blank" rel="noreferrer">Message on WhatsApp</a></Button>}
+                  <Button size="sm" variant="outline" disabled={seenM.isPending} onClick={() => seenM.mutate({ data: { id: s.id } })}>Mark seen</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <h2 className="mt-12 text-2xl font-semibold">Free trials</h2>
       <div className="mt-4 overflow-x-auto rounded-lg border bg-card">

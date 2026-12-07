@@ -2,13 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import { enrollSchema } from "@/lib/enrollment";
 import { trialSchema, isTrialHoneypotFilled, trialBookingError } from "@/lib/trial-validation";
 
 export const bookTrial = createServerFn({ method: "POST" })
   .inputValidator((d) => trialSchema.parse(d))
   .handler(async ({ data }) => {
     if (isTrialHoneypotFilled(data)) return { ok: true };
-    const { website: _website, ...booking } = data;
+    const { website: _website, consent: _consent, ...booking } = data;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // The insert trigger serializes checks per phone across server instances.
     const { error } = await supabaseAdmin.from("trial_bookings").insert({ ...booking, message: booking.message ?? null });
@@ -26,23 +27,18 @@ export const getMyStudent = createServerFn({ method: "GET" })
 
 export const registerStudent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    z.object({
-      full_name: z.string().trim().min(2).max(100),
-      phone: z.string().trim().max(16).optional(),
-      email: z.string().email().max(255).optional(),
-    }).parse(d),
-  )
+  .inputValidator((d) => enrollSchema.parse(d))
   .handler(async ({ data, context }) => {
+    // The insert trigger sets joined_on = today, last_paid_on = NULL, enrollment_seen = false.
     const { error } = await context.supabase
       .from("students")
       .upsert(
-        { user_id: context.userId, full_name: data.full_name, phone: data.phone ?? null, email: data.email ?? null },
+        { user_id: context.userId, full_name: data.full_name, phone: data.phone, email: data.email ?? null },
         { onConflict: "user_id", ignoreDuplicates: true },
       );
     if (error) {
       console.error(error);
-      throw new Error("Could not save your name");
+      throw new Error("Could not enroll you. Please try again.");
     }
     return { ok: true };
   });
@@ -51,7 +47,9 @@ export const getIsAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    return { isAdmin: data === true, userId: context.userId };
+    if (data !== true) return { isAdmin: false, userId: context.userId, unseen: 0 };
+    const { count } = await context.supabase.from("students").select("id", { count: "exact", head: true }).eq("enrollment_seen", false);
+    return { isAdmin: true, userId: context.userId, unseen: count ?? 0 };
   });
 
 export const getAdminData = createServerFn({ method: "GET" })
@@ -82,5 +80,16 @@ export const setTrialStatus = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("trial_bookings").update({ status: data.status }).eq("id", data.id);
     if (error) throw new Error("Could not update trial");
+    return { ok: true };
+  });
+
+export const markEnrollmentSeen = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: ok } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (ok !== true) throw new Error("Not allowed");
+    const { error } = await context.supabase.from("students").update({ enrollment_seen: true }).eq("id", data.id);
+    if (error) throw new Error("Could not mark as seen");
     return { ok: true };
   });

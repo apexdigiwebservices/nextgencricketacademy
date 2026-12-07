@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getMyStudent, registerStudent } from "@/lib/academy.functions";
+import { enrollSchema } from "@/lib/enrollment";
 import { ACADEMY, upiLink, whatsappLink } from "@/lib/academy-config";
 import { MONTHLY_FEE_INR, daysUntilDue, monthsPracticing, nextDueDate, todayIso } from "@/lib/fees";
 import { pageHead } from "@/lib/seo";
@@ -66,7 +67,21 @@ function StudentArea({ email, name }: { email: string | undefined; name: string 
   const me = useQuery({ queryKey: ["me"], queryFn: () => fetchMe() });
   const [fullName, setFullName] = useState(name);
   const [phone, setPhone] = useState("");
-  const reg = useMutation({ mutationFn: register, onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }) });
+  const [consent, setConsent] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [justEnrolled, setJustEnrolled] = useState(false);
+  const reg = useMutation({ mutationFn: register, onSuccess: () => { setJustEnrolled(true); void qc.invalidateQueries({ queryKey: ["me"] }); } });
+  const enroll = () => {
+    const parsed = enrollSchema.safeParse({ full_name: fullName, phone, consent, ...(email ? { email } : {}) });
+    if (!parsed.success) {
+      const errs: Record<string, string> = {};
+      for (const i of parsed.error.issues) errs[String(i.path[0])] = i.message;
+      setErrors(errs);
+      return;
+    }
+    setErrors({});
+    reg.mutate({ data: parsed.data });
+  };
 
   const accountBar = (
     <div className="flex flex-wrap gap-2">
@@ -79,15 +94,23 @@ function StudentArea({ email, name }: { email: string | undefined; name: string 
   if (me.isError) return <p className="px-5 py-28 text-center text-destructive">Couldn't load your page. Please refresh.</p>;
 
   if (!me.data) {
+    const err = (k: string) => errors[k] && <p className="text-sm text-destructive">{errors[k]}</p>;
     return (
       <section className="mx-auto max-w-md px-5 py-24">
-        <h1 className="text-4xl font-bold">Welcome to NextGen</h1>
-        <p className="mt-3 text-muted-foreground">Tell us your name so the coach can add you to the roster.</p>
-        <form className="mt-8 space-y-4" onSubmit={(e) => { e.preventDefault(); if (fullName.trim().length < 2) return; reg.mutate({ data: { full_name: fullName.trim(), ...(phone.trim() ? { phone: phone.trim() } : {}), ...(email ? { email } : {}) } }); }}>
-          <div className="space-y-2"><Label htmlFor="fn">Full name</Label><Input id="fn" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} required /></div>
-          <div className="space-y-2"><Label htmlFor="ph">Phone (optional)</Label><Input id="ph" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={16} /></div>
+        <h1 className="text-4xl font-bold">Enroll in the academy</h1>
+        <p className="mt-3 text-muted-foreground">Signing in doesn't enroll you. Enrolling starts your training at ₹{MONTHLY_FEE_INR.toLocaleString("en-IN")} every 30 days — no batches, all ages. Your practice counter and first fee date start the day you enroll.</p>
+        <form className="mt-8 space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); enroll(); }}>
+          <div className="space-y-2"><Label htmlFor="fn">Full name</Label><Input id="fn" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} />{err("full_name")}</div>
+          <div className="space-y-2"><Label htmlFor="ph">Phone (WhatsApp)</Label><Input id="ph" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={16} />{err("phone")}</div>
+          <div className="space-y-2">
+            <div className="flex items-start gap-3">
+              <input id="enroll-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-primary" />
+              <Label htmlFor="enroll-consent" className="font-normal leading-snug">If the student is under 18, a parent or guardian agrees to enroll them and to the academy storing these details.</Label>
+            </div>
+            {err("consent")}
+          </div>
           {reg.isError && <p className="text-sm text-destructive">{reg.error.message}</p>}
-          <Button type="submit" className="w-full" disabled={reg.isPending}>Join the academy</Button>
+          <Button type="submit" className="w-full" disabled={reg.isPending}>{reg.isPending ? "Enrolling…" : "Enroll now"}</Button>
         </form>
         <div className="mt-8">{accountBar}</div>
       </section>
@@ -111,6 +134,10 @@ function StudentArea({ email, name }: { email: string | undefined; name: string 
         </div>
         {accountBar}
       </div>
+
+      {justEnrolled && (
+        <p role="status" className="mt-6 rounded-md border border-primary/30 bg-primary/10 p-4 font-medium">You're enrolled. {ACADEMY.coachName} has been notified.</p>
+      )}
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         <div className="rounded-lg bg-navy p-7 text-navy-foreground">

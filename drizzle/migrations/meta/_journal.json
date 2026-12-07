@@ -15,6 +15,13 @@
       "when": 1796446277498,
       "tag": "0001_harden_student_dates_and_trial_abuse",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796636028259,
+      "tag": "0002_add_enrollment_seen",
+      "breakpoints": true
     }
   ]
 }

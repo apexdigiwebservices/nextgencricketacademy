@@ -39,3 +39,4 @@ use the editor.
 - Student date integrity is enforced by the database insert/update trigger, not client payloads. Why: direct student inserts must not invent joining or payment dates.
 - Trial phone limits and duplicate checks run in a database trigger under a per-phone transaction lock; the public server function discards honeypots. Why: stateless servers and concurrent requests must not bypass abuse controls.
 - Sitemap URLs derive from required staticData.sitemap route decisions. Why: private pages stay excluded and new pages must explicitly opt in.
+- Enrollment is an explicit "Enroll now" action creating the students row; sign-in never creates it. `enrollment_seen` is admin-only via the protect trigger. Why: fee clock must start only on consented enrollment.

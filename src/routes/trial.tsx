@@ -41,7 +41,7 @@ function TrialPage() {
       <section className="mx-auto max-w-xl px-5 py-28 text-center">
         <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
         <h1 className="mt-6 text-4xl font-bold">You're booked in!</h1>
-        <p className="mt-3 text-muted-foreground">The coach has your details and will expect you on your chosen day. Bring trainers and water — we'll provide the gear.</p>
+        <p className="mt-3 text-muted-foreground">The coach has your details and will expect you on your chosen day. Bring trainers and water.</p>
       </section>
     );
   }
@@ -73,6 +73,13 @@ function TrialPage() {
         </div>
         {field("preferred_date", "Preferred day", <Input id="preferred_date" name="preferred_date" type="date" />)}
         {field("message", "Anything the coach should know? (optional)", <Textarea id="message" name="message" maxLength={500} />)}
+        <div className="space-y-2">
+          <div className="flex items-start gap-3">
+            <input id="consent" name="consent" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-primary" />
+            <Label htmlFor="consent" className="font-normal leading-snug">If the player is under 18, a parent or guardian agrees to this booking and to the academy storing these details.</Label>
+          </div>
+          {errors["consent"] && <p className="text-sm text-destructive">{errors["consent"]}</p>}
+        </div>
         {m.isError && <p className="text-sm text-destructive">{m.error.message}</p>}
         <Button type="submit" size="lg" className="w-full" disabled={m.isPending}>{m.isPending ? "Booking…" : "Book my free trial"}</Button>
       </form>

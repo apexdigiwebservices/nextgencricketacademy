@@ -73,12 +73,13 @@ const itemCls = "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transiti
 function AccountSheet({ open, onOpenChange, signedIn, session, onAuthChange }: { open: boolean; onOpenChange: (o: boolean) => void; signedIn: boolean; session: SessionLike; onAuthChange: () => void }) {
   const checkAdmin = useServerFn(getIsAdmin);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [unseen, setUnseen] = useState(0);
   useEffect(() => {
     if (!signedIn) { setIsAdmin(false); return; }
     let live = true;
-    checkAdmin().then((r) => { if (live) setIsAdmin(r?.isAdmin === true); }).catch(() => { if (live) setIsAdmin(false); });
+    checkAdmin().then((r) => { if (live) { setIsAdmin(r?.isAdmin === true); setUnseen(r?.unseen ?? 0); } }).catch(() => { if (live) setIsAdmin(false); });
     return () => { live = false; };
-  }, [signedIn, checkAdmin]);
+  }, [signedIn, checkAdmin, open]);
 
   const close = () => onOpenChange(false);
   const auth = (signUp: boolean) => {
@@ -117,7 +118,7 @@ function AccountSheet({ open, onOpenChange, signedIn, session, onAuthChange }: {
             <>
               <Link to="/my" onClick={close} className={itemCls}><Home className="h-4 w-4 text-gold" />My Page</Link>
               <Link to="/trial" onClick={close} className={itemCls}><CalendarCheck className="h-4 w-4 text-gold" />Book a Free Trial</Link>
-              {isAdmin && <Link to="/admin" onClick={close} className={itemCls}><LayoutDashboard className="h-4 w-4 text-gold" />Coach dashboard</Link>}
+              {isAdmin && <Link to="/admin" onClick={close} className={itemCls}><LayoutDashboard className="h-4 w-4 text-gold" />Coach dashboard{unseen > 0 && <span aria-label={`${unseen} new enrollments`} className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-white">{unseen}</span>}</Link>}
               <button type="button" onClick={manage} className={`${itemCls} text-left`}><UserCog className="h-4 w-4 text-gold" />Manage account</button>
               <button type="button" onClick={signOut} className={`${itemCls} text-left`}><LogOut className="h-4 w-4 text-gold" />Sign out</button>
             </>

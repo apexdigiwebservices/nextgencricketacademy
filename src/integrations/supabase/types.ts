@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           created_at: string
           email: string | null
+          enrollment_seen: boolean
           full_name: string
           id: string
           joined_on: string
@@ -29,6 +30,7 @@ export type Database = {
         Insert: {
           created_at?: string
           email?: string | null
+          enrollment_seen?: boolean
           full_name: string
           id?: string
           joined_on?: string
@@ -39,6 +41,7 @@ export type Database = {
         Update: {
           created_at?: string
           email?: string | null
+          enrollment_seen?: boolean
           full_name?: string
           id?: string
           joined_on?: string
