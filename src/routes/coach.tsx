@@ -13,7 +13,7 @@ export const Route = createFileRoute("/coach")({
 function CoachPage() {
   return (
     <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:grid-cols-2">
-      <img src={coach.url} alt={ACADEMY.coachName} loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-lg object-cover" />
+      <img src={coach.url} alt={ACADEMY.coachName} fetchPriority="high" decoding="async" className="aspect-[4/5] w-full rounded-lg object-cover" />
       <div className="animate-rise">
         <p className="text-sm uppercase tracking-[0.25em] text-primary">Head Coach</p>
         <h1 className="mt-3 text-5xl font-bold">{ACADEMY.coachName}</h1>

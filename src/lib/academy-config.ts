@@ -8,7 +8,7 @@ export const ACADEMY = {
   address: "NextGen Cricket Academy, Pune",
   mapsUrl: "https://maps.app.goo.gl/meZtnsVd4pA8w6oQA",
   youtubeUrl: "https://youtube.com/@nextgencricketacademypune",
-  siteUrl: "https://nextgencricketacademy.lovable.app",
+  siteUrl: "https://nextgencricketclub.in",
 };
 
 export function upiLink(amount: number, note: string): string {

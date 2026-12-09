@@ -30,3 +30,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local env with baked-in public keys (do not commit secrets)
+.env.production
