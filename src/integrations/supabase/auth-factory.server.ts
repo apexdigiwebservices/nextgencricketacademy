@@ -27,16 +27,13 @@ export async function authenticateRequest(request: Request): Promise<Authenticat
   if (!lovableAuth) return null;
 
   const session = await lovableAuth.getSession({ request });
-  if (!session) {
-    throw new Error('Unauthorized');
-  }
+  // Return null (not throw) so auth-middleware.ts falls through to JWT Bearer check.
+  if (!session) return null;
 
   const accessToken = await lovableAuth
     .accessTokenProvider({ audience: CLOUD_PROXY_AUDIENCE })
     .get({ request });
-  if (!accessToken) {
-    throw new Error('Unauthorized');
-  }
+  if (!accessToken) return null;
 
   return {
     userId: session.user.id,

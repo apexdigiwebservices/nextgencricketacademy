@@ -6,13 +6,18 @@ import { toast } from "sonner";
 import { lovable } from "@/integrations/lovable-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { getAdminData, markEnrollmentSeen, markPaid, setTrialStatus, updateStudent } from "@/lib/academy.functions";
+import { getAdminShopData, upsertProduct, deleteProduct, setOrderStatus, markOrderSeen } from "@/lib/shop.functions";
+import { formatInr, customerWhatsappLink } from "@/lib/shop-validation";
 import { pageHead } from "@/lib/seo";
 import { ACADEMY } from "@/lib/academy-config";
 import { unseenCount, welcomeWhatsappLink } from "@/lib/enrollment";
 import { startSignIn } from "@/lib/sign-in";
 import { daysUntilDue, monthsPracticing, nextDueDate, todayIso } from "@/lib/fees";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: false },
@@ -53,6 +58,12 @@ function AdminPage() {
 }
 
 function AdminArea() {
+  const [tab, setTab] = useState<"academy" | "shop">("academy");
+  if (tab === "shop") return <ShopAdminArea onBack={() => setTab("academy")} />;
+  return <AcademyAdminArea onShop={() => setTab("shop")} />;
+}
+
+function AcademyAdminArea({ onShop }: { onShop: () => void }) {
   const load = useServerFn(getAdminData);
   const pay = useServerFn(markPaid);
   const status = useServerFn(setTrialStatus);
@@ -110,8 +121,13 @@ function AdminArea() {
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-14">
-      <h1 className="text-4xl font-bold">Coach dashboard{newCount > 0 && <Badge variant="destructive" className="ml-3 align-middle text-sm">{newCount} new</Badge>}</h1>
-      <p className="mt-1 text-muted-foreground">{q.data.students.length} students · {newCount} new enrollments · {upcoming.length} upcoming free trials</p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-bold">Coach dashboard{newCount > 0 && <Badge variant="destructive" className="ml-3 align-middle text-sm">{newCount} new</Badge>}</h1>
+          <p className="mt-1 text-muted-foreground">{q.data.students.length} students · {newCount} new enrollments · {upcoming.length} upcoming free trials</p>
+        </div>
+        <Button variant="outline" onClick={onShop}>Shop orders</Button>
+      </div>
 
       <div className="mt-6">
         <Input
@@ -256,4 +272,332 @@ function AdminArea() {
       </div>
     </section>
   );
+}
+
+// ─── Shop admin ───────────────────────────────────────────────────────────────
+
+type ShopProduct = {
+  id: string; name: string; description: string; price_inr: number;
+  category: string; image_url: string; in_stock: boolean; active: boolean; sort_order: number;
+};
+type ShopOrder = {
+  id: string; order_no: string; customer_name: string; phone: string;
+  note: string; items: { product_id: string; name: string; price_inr: number; qty: number }[];
+  total_inr: number; status: string; seen: boolean; created_at: string;
+};
+
+const ORDER_STATUSES = ["new", "confirmed", "ready", "completed", "cancelled"] as const;
+
+function ShopAdminArea({ onBack }: { onBack: () => void }) {
+  const load = useServerFn(getAdminShopData);
+  const upsert = useServerFn(upsertProduct);
+  const del = useServerFn(deleteProduct);
+  const setStatus = useServerFn(setOrderStatus);
+  const markSeen = useServerFn(markOrderSeen);
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["admin-shop"], queryFn: () => load() });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["admin-shop"] });
+
+  const upsertM = useMutation({ mutationFn: upsert, onSuccess: () => { toast.success("Product saved"); setEditProduct(null); void refresh(); }, onError: (e: Error) => toast.error(e.message) });
+  const delM = useMutation({ mutationFn: del, onSuccess: () => { toast.success("Product deleted"); void refresh(); }, onError: (e: Error) => toast.error(e.message) });
+  const statusM = useMutation({ mutationFn: setStatus, onSuccess: refresh, onError: (e: Error) => toast.error(e.message) });
+  const seenM = useMutation({ mutationFn: markSeen, onSuccess: refresh, onError: (e: Error) => toast.error(e.message) });
+
+  const [editProduct, setEditProduct] = useState<Partial<ShopProduct> | null>(null);
+  const [orderSearch, setOrderSearch] = useState("");
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
+
+  if (q.isPending) return <p className="px-5 py-28 text-center text-muted-foreground">Loading…</p>;
+  if (q.isError) return <p className="px-5 py-28 text-center text-destructive">Couldn't load shop data.</p>;
+
+  const products: ShopProduct[] = q.data.products as unknown as ShopProduct[];
+  const orders: ShopOrder[] = q.data.orders as unknown as ShopOrder[];
+  const unseenOrders = q.data.unseenOrders as number;
+
+  const q2 = orderSearch.trim().toLowerCase();
+  const filteredOrders = q2 ? orders.filter((o) => o.customer_name.toLowerCase().includes(q2) || o.phone.includes(q2) || o.order_no.toLowerCase().includes(q2)) : orders;
+
+  const handleImageUpload = async (productId: string, file: File) => {
+    if (file.size > 5 * 1024 * 1024) { toast.error("Image must be under 5 MB"); return; }
+    setUploadingId(productId);
+    try {
+      // Compress in-browser via canvas
+      const compressed = await compressImage(file, 300 * 1024);
+      const ext = compressed.type.includes("png") ? "png" : "jpg";
+      const path = `products/${productId}.${ext}`;
+      const { error } = await supabase.storage.from("shop").upload(path, compressed, { upsert: true });
+      if (error) throw error;
+      const { data } = supabase.storage.from("shop").getPublicUrl(path);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await upsert({ data: { id: productId, image_url: data.publicUrl } as any });
+      toast.success("Image uploaded");
+      void refresh();
+    } catch (e: unknown) {
+      toast.error("Could not upload image");
+    } finally {
+      setUploadingId(null);
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-7xl px-5 py-14">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-4xl font-bold">
+          Shop
+          {unseenOrders > 0 && <Badge variant="destructive" className="ml-3 align-middle text-sm">{unseenOrders} new</Badge>}
+        </h1>
+        <Button variant="outline" onClick={onBack}>← Academy</Button>
+      </div>
+
+      {/* Product management */}
+      <div className="mt-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold">Products</h2>
+          <Button size="sm" onClick={() => setEditProduct({})}>Add product</Button>
+        </div>
+
+        {editProduct !== null && (
+          <ProductForm
+            initial={editProduct}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            onSave={(data) => upsertM.mutate({ data: data as any })}
+            onCancel={() => setEditProduct(null)}
+            isPending={upsertM.isPending}
+          />
+        )}
+
+        <div className="mt-4 overflow-x-auto rounded-lg border bg-card">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="bg-muted text-left">
+              <tr><th className="p-3">Name</th><th className="p-3">Price</th><th className="p-3">Category</th><th className="p-3">Stock</th><th className="p-3">Active</th><th className="p-3"></th></tr>
+            </thead>
+            <tbody>
+              {products.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No products yet.</td></tr>}
+              {products.map((p) => (
+                <tr key={p.id} className="border-t">
+                  <td className="p-3">
+                    <p className="font-medium">{p.name}</p>
+                    <p className="text-xs text-muted-foreground line-clamp-1">{p.description}</p>
+                  </td>
+                  <td className="p-3 font-medium">{formatInr(p.price_inr)}</td>
+                  <td className="p-3 text-muted-foreground">{p.category || "—"}</td>
+                  <td className="p-3"><Badge variant={p.in_stock ? "default" : "secondary"}>{p.in_stock ? "In stock" : "Out of stock"}</Badge></td>
+                  <td className="p-3"><Badge variant={p.active ? "default" : "secondary"}>{p.active ? "Active" : "Hidden"}</Badge></td>
+                  <td className="p-3">
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" onClick={() => setEditProduct(p)}>Edit</Button>
+                      <label className="cursor-pointer">
+                        <span className="inline-flex h-8 items-center rounded-md border px-2.5 text-xs font-medium hover:bg-muted cursor-pointer">
+                          {uploadingId === p.id ? "Uploading…" : "Image"}
+                        </span>
+                        <input type="file" accept="image/*" className="sr-only" disabled={uploadingId !== null} onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImageUpload(p.id, f); e.target.value = ""; }} />
+                      </label>
+                      <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={delM.isPending} onClick={() => { if (confirm(`Delete "${p.name}"?`)) delM.mutate({ data: { id: p.id } }); }}>Delete</Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Orders */}
+      <div className="mt-14">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold">Orders{unseenOrders > 0 && <Badge variant="destructive" className="ml-3 align-middle text-sm">{unseenOrders} new</Badge>}</h2>
+          <Button size="sm" variant="outline" onClick={() => downloadOrdersCSV(orders)}>Download CSV</Button>
+        </div>
+        <div className="mt-3">
+          <Input placeholder="Search by name, phone or order number…" value={orderSearch} onChange={(e) => setOrderSearch(e.target.value)} className="max-w-sm" aria-label="Search orders" />
+        </div>
+        <div className="mt-4 overflow-x-auto rounded-lg border bg-card">
+          <table className="w-full min-w-[800px] text-sm">
+            <thead className="bg-muted text-left">
+              <tr><th className="p-3">Order</th><th className="p-3">Customer</th><th className="p-3">Items</th><th className="p-3">Total</th><th className="p-3">Status</th><th className="p-3">Time</th><th className="p-3"></th></tr>
+            </thead>
+            <tbody>
+              {filteredOrders.length === 0 && <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">{orderSearch ? "No matches." : "No orders yet."}</td></tr>}
+              {filteredOrders.map((o) => (
+                <tr key={o.id} className={`border-t ${!o.seen && o.status === "new" ? "bg-destructive/5" : ""}`}>
+                  <td className="p-3 font-medium">
+                    {!o.seen && o.status === "new" && <Badge variant="destructive" className="mb-1 text-xs">New</Badge>}
+                    <div>{o.order_no}</div>
+                  </td>
+                  <td className="p-3">
+                    <p className="font-medium">{o.customer_name}</p>
+                    <p className="text-xs text-muted-foreground">{o.phone}</p>
+                  </td>
+                  <td className="p-3 max-w-[200px]">
+                    <ul className="space-y-0.5 text-xs">
+                      {o.items.map((i, idx) => <li key={idx}>{i.name} ×{i.qty}</li>)}
+                    </ul>
+                    {o.note && <p className="mt-1 text-xs text-muted-foreground italic">"{o.note}"</p>}
+                  </td>
+                  <td className="p-3 font-semibold">{formatInr(o.total_inr)}</td>
+                  <td className="p-3">
+                    <select
+                      aria-label={`Status for ${o.order_no}`}
+                      className="rounded border bg-background px-2 py-1 text-xs"
+                      value={o.status}
+                      onChange={(e) => { statusM.mutate({ data: { id: o.id, status: e.target.value as "new" } }); }}
+                    >
+                      {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </td>
+                  <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">{new Date(o.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
+                  <td className="p-3">
+                    <div className="flex flex-col gap-1">
+                      <Button asChild size="sm" variant="outline">
+                        <a href={customerWhatsappLink(o.phone, o.order_no)} target="_blank" rel="noreferrer">WhatsApp</a>
+                      </Button>
+                      {!o.seen && <Button size="sm" variant="ghost" disabled={seenM.isPending} onClick={() => seenM.mutate({ data: { id: o.id } })}>Mark seen</Button>}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type ProductFormData = {
+  id?: string; name: string; description: string; price_inr: number;
+  category: string; image_url: string; in_stock: boolean; active: boolean; sort_order: number;
+};
+
+function ProductForm({ initial, onSave, onCancel, isPending }: {
+  initial: Partial<ShopProduct>;
+  onSave: (data: ProductFormData) => void;
+  onCancel: () => void;
+  isPending: boolean;
+}) {
+  const [name, setName] = useState(initial.name ?? "");
+  const [description, setDescription] = useState(initial.description ?? "");
+  const [priceStr, setPriceStr] = useState(initial.price_inr !== undefined ? String(initial.price_inr) : "");
+  const [category, setCategory] = useState(initial.category ?? "");
+  const [inStock, setInStock] = useState(initial.in_stock ?? true);
+  const [active, setActive] = useState(initial.active ?? true);
+  const [sortOrder, setSortOrder] = useState(initial.sort_order !== undefined ? String(initial.sort_order) : "0");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const price = parseInt(priceStr, 10);
+    if (name.trim().length < 1) { toast.error("Enter a product name"); return; }
+    if (isNaN(price) || price < 0) { toast.error("Enter a valid price"); return; }
+    onSave({
+      ...(initial.id ? { id: initial.id } : {}),
+      name: name.trim(),
+      description: description.trim(),
+      price_inr: price,
+      category: category.trim(),
+      image_url: initial.image_url ?? "",
+      in_stock: inStock,
+      active,
+      sort_order: parseInt(sortOrder, 10) || 0,
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-4 rounded-lg border bg-card p-5 space-y-4">
+      <h3 className="font-semibold">{initial.id ? "Edit product" : "New product"}</h3>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1">
+          <Label htmlFor="p-name">Name *</Label>
+          <Input id="p-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="p-price">Price (INR) *</Label>
+          <Input id="p-price" type="number" min={0} value={priceStr} onChange={(e) => setPriceStr(e.target.value)} required />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="p-category">Category</Label>
+          <Input id="p-category" value={category} onChange={(e) => setCategory(e.target.value)} maxLength={100} placeholder="e.g. Bat, Ball, Kit…" />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="p-sort">Sort order</Label>
+          <Input id="p-sort" type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
+        </div>
+        <div className="space-y-1 sm:col-span-2">
+          <Label htmlFor="p-desc">Description</Label>
+          <Textarea id="p-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={2} />
+        </div>
+        <div className="flex items-center gap-6">
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="h-4 w-4 rounded accent-primary" />
+            In stock
+          </label>
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-4 w-4 rounded accent-primary" />
+            Active (visible)
+          </label>
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={isPending}>{isPending ? "Saving…" : "Save"}</Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
+      </div>
+    </form>
+  );
+}
+
+function downloadOrdersCSV(orders: ShopOrder[]) {
+  const esc = (v: string | number | null | undefined) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const headers = ["Order No", "Customer", "Phone", "Items", "Total (INR)", "Status", "Note", "Date"];
+  const rows = orders.map((o) => [
+    o.order_no,
+    o.customer_name,
+    o.phone,
+    o.items.map((i) => `${i.name} ×${i.qty}`).join("; "),
+    o.total_inr,
+    o.status,
+    o.note,
+    new Date(o.created_at).toLocaleDateString("en-IN"),
+  ]);
+  const lines = [headers.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))];
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "shop-orders.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function compressImage(file: File, maxBytes: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const MAX_DIM = 800;
+      let { width, height } = img;
+      if (width > MAX_DIM || height > MAX_DIM) {
+        const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) { reject(new Error("canvas")); return; }
+      ctx.drawImage(img, 0, 0, width, height);
+      let quality = 0.85;
+      const tryCompress = () => {
+        canvas.toBlob((blob) => {
+          if (!blob) { reject(new Error("compress")); return; }
+          if (blob.size <= maxBytes || quality <= 0.3) { resolve(blob); return; }
+          quality -= 0.1;
+          tryCompress();
+        }, "image/jpeg", quality);
+      };
+      tryCompress();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("load")); };
+    img.src = url;
+  });
 }

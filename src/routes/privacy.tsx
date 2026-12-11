@@ -46,6 +46,16 @@ function PrivacyPage() {
         </section>
 
         <section>
+          <h2 className="text-xl font-semibold text-foreground">Shop orders</h2>
+          <ul className="mt-3 space-y-2">
+            <li><strong className="text-foreground">What we collect:</strong> your name, phone number, and an optional note (such as size, colour, or collection preference) that you provide when placing an order.</li>
+            <li><strong className="text-foreground">Why:</strong> so the coach can confirm your order and arrange collection or delivery.</li>
+            <li><strong className="text-foreground">Who can see it:</strong> the coach only. Orders are stored securely and are not visible to other customers or third parties.</li>
+            <li><strong className="text-foreground">How long:</strong> order records are kept for as long as needed to fulfil and follow up on your order. Contact the coach to request deletion.</li>
+          </ul>
+        </section>
+
+        <section>
           <h2 className="text-xl font-semibold text-foreground">Your rights</h2>
           <p className="mt-3">
             To ask for a correction or to have your details removed, message or call the coach:{" "}

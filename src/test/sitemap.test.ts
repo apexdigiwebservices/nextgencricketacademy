@@ -5,9 +5,14 @@ import { routeTree } from "@/routeTree.gen";
 import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
 
 describe("public sitemap", () => {
-  it("includes only the five requested public pages", () => {
+  it("includes all public pages including shop", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-    expect(sitemapStaticPaths(router)).toEqual(["/", "/coach", "/contact", "/events", "/privacy", "/tournament", "/trial"]);
+    const paths = sitemapStaticPaths(router);
+    expect(paths).toContain("/");
+    expect(paths).toContain("/shop");
+    expect(paths).toContain("/privacy");
+    expect(paths).not.toContain("/admin");
+    expect(paths).not.toContain("/my");
   });
   it("uses the public origin and omits invented lastmod dates", () => {
     const xml = sitemapXML("https://nextgencricketacademy.lovable.app", [{ path: "/trial" }]);

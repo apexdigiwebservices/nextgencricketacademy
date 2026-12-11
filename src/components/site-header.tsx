@@ -1,6 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, Phone, MapPin, Youtube, CircleUser, MessageCircle, LayoutDashboard, CalendarCheck, LogOut, Home } from "lucide-react";
+import { Menu, X, Phone, MapPin, Youtube, CircleUser, MessageCircle, LayoutDashboard, CalendarCheck, LogOut, Home, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { getIsAdmin } from "@/lib/academy.functions";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 const links = [
   { to: "/", label: "Academy" },
   { to: "/coach", label: "Coach" },
+  { to: "/shop", label: "Shop" },
   { to: "/contact", label: "Contact" },
   { to: "/events", label: "Events" },
   { to: "/tournament", label: "Tournament" },
@@ -118,6 +119,7 @@ function AccountSheet({ open, onOpenChange, signedIn, session, onAuthChange }: {
           {signedIn ? (
             <>
               <Link to="/my" onClick={close} className={itemCls}><Home className="h-4 w-4 text-gold" />My Page</Link>
+              <Link to="/shop" onClick={close} className={itemCls}><ShoppingBag className="h-4 w-4 text-gold" />Shop</Link>
               <Link to="/trial" onClick={close} className={itemCls}><CalendarCheck className="h-4 w-4 text-gold" />Book a Free Trial</Link>
               <Link to="/contact" onClick={close} className={itemCls}><MessageCircle className="h-4 w-4 text-gold" />Contact</Link>
               {isAdmin && <Link to="/admin" onClick={close} className={itemCls}><LayoutDashboard className="h-4 w-4 text-gold" />Coach dashboard{unseen > 0 && <span aria-label={`${unseen} new enrollments`} className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-white">{unseen}</span>}</Link>}
@@ -152,6 +154,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-2 text-sm opacity-80">
           {links.map((l) => <Link key={l.to} to={l.to} className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{l.label}</Link>)}
           <Link to="/trial" className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Free Trial</Link>
+          <Link to="/shop" className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Shop</Link>
         </div>
         <div className="text-sm opacity-70">
           <p>© {new Date().getFullYear()} NextGen Cricket Academy</p>

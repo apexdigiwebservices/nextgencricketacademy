@@ -16,6 +16,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as MyRouteImport } from './routes/my'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TournamentRouteImport } from './routes/tournament'
 import { Route as TrialRouteImport } from './routes/trial'
@@ -56,6 +57,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
   '/privacy': typeof PrivacyRoute
+  '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
   '/privacy': typeof PrivacyRoute
+  '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
   '/privacy': typeof PrivacyRoute
+  '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/my'
     | '/privacy'
+    | '/shop'
     | '/sitemap.xml'
     | '/tournament'
     | '/trial'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/my'
     | '/privacy'
+    | '/shop'
     | '/sitemap.xml'
     | '/tournament'
     | '/trial'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/my'
     | '/privacy'
+    | '/shop'
     | '/sitemap.xml'
     | '/tournament'
     | '/trial'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   MyRoute: typeof MyRoute
   PrivacyRoute: typeof PrivacyRoute
+  ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TournamentRoute: typeof TournamentRoute
   TrialRoute: typeof TrialRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -263,6 +283,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   MyRoute: MyRoute,
   PrivacyRoute: PrivacyRoute,
+  ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TournamentRoute: TournamentRoute,
   TrialRoute: TrialRoute,

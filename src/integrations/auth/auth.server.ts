@@ -9,9 +9,11 @@ function extractToken(request: Request): string | null {
   return t.split(".").length === 3 ? t : null;
 }
 
-function adminClient() {
-  const url = process.env["SUPABASE_URL"]!;
-  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"]!;
+function anonClient() {
+  const url = process.env["SUPABASE_URL"] ?? "";
+  // Fall back to build-time baked-in anon key if runtime var is not set.
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "";
+  if (!url || !key) return null;
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -21,7 +23,9 @@ class SupabaseAuthServer {
   async getSession({ request }: { request: Request }) {
     const token = extractToken(request);
     if (!token) return null;
-    const { data, error } = await adminClient().auth.getUser(token);
+    const client = anonClient();
+    if (!client) return null;
+    const { data, error } = await client.auth.getUser(token);
     if (error || !data.user) return null;
     return {
       user: {
