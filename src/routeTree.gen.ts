@@ -16,10 +16,12 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as MyRouteImport } from './routes/my'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TournamentRouteImport } from './routes/tournament'
 import { Route as TrialRouteImport } from './routes/trial'
+import { Route as TurfRouteImport } from './routes/turf'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -57,6 +59,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
@@ -77,6 +84,11 @@ const TrialRoute = TrialRouteImport.update({
   path: '/trial',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TurfRoute = TurfRouteImport.update({
+  id: '/turf',
+  path: '/turf',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -91,10 +103,12 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
+  '/turf': typeof TurfRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
@@ -105,10 +119,12 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
+  '/turf': typeof TurfRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
@@ -120,10 +136,12 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/my': typeof MyRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tournament': typeof TournamentRoute
   '/trial': typeof TrialRoute
+  '/turf': typeof TurfRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
@@ -136,10 +154,12 @@ export interface FileRouteTypes {
     | '/events'
     | '/my'
     | '/privacy'
+    | '/robots.txt'
     | '/shop'
     | '/sitemap.xml'
     | '/tournament'
     | '/trial'
+    | '/turf'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -150,10 +170,12 @@ export interface FileRouteTypes {
     | '/events'
     | '/my'
     | '/privacy'
+    | '/robots.txt'
     | '/shop'
     | '/sitemap.xml'
     | '/tournament'
     | '/trial'
+    | '/turf'
     | '/api/auth/$'
   id:
     | '__root__'
@@ -164,10 +186,12 @@ export interface FileRouteTypes {
     | '/events'
     | '/my'
     | '/privacy'
+    | '/robots.txt'
     | '/shop'
     | '/sitemap.xml'
     | '/tournament'
     | '/trial'
+    | '/turf'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
@@ -179,10 +203,12 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   MyRoute: typeof MyRoute
   PrivacyRoute: typeof PrivacyRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TournamentRoute: typeof TournamentRoute
   TrialRoute: typeof TrialRoute
+  TurfRoute: typeof TurfRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -237,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop': {
       id: '/shop'
       path: '/shop'
@@ -265,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrialRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/turf': {
+      id: '/turf'
+      path: '/turf'
+      fullPath: '/turf'
+      preLoaderRoute: typeof TurfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -283,10 +323,12 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   MyRoute: MyRoute,
   PrivacyRoute: PrivacyRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TournamentRoute: TournamentRoute,
   TrialRoute: TrialRoute,
+  TurfRoute: TurfRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

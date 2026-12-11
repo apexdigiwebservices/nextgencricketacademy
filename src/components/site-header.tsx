@@ -15,6 +15,7 @@ const links = [
   { to: "/coach", label: "Coach" },
   { to: "/shop", label: "Shop" },
   { to: "/contact", label: "Contact" },
+  { to: "/turf", label: "Turf" },
   { to: "/events", label: "Events" },
   { to: "/tournament", label: "Tournament" },
 ] as const;
@@ -120,6 +121,7 @@ function AccountSheet({ open, onOpenChange, signedIn, session, onAuthChange }: {
             <>
               <Link to="/my" onClick={close} className={itemCls}><Home className="h-4 w-4 text-gold" />My Page</Link>
               <Link to="/shop" onClick={close} className={itemCls}><ShoppingBag className="h-4 w-4 text-gold" />Shop</Link>
+              <Link to="/turf" onClick={close} className={itemCls}><MapPin className="h-4 w-4 text-gold" />Turf Booking</Link>
               <Link to="/trial" onClick={close} className={itemCls}><CalendarCheck className="h-4 w-4 text-gold" />Book a Free Trial</Link>
               <Link to="/contact" onClick={close} className={itemCls}><MessageCircle className="h-4 w-4 text-gold" />Contact</Link>
               {isAdmin && <Link to="/admin" onClick={close} className={itemCls}><LayoutDashboard className="h-4 w-4 text-gold" />Coach dashboard{unseen > 0 && <span aria-label={`${unseen} new enrollments`} className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-white">{unseen}</span>}</Link>}
