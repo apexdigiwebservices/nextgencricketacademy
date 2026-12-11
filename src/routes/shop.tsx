@@ -147,7 +147,18 @@ function ShopPage() {
 
       {/* Loading / empty */}
       {q.isPending && <p className="mt-16 text-center text-muted-foreground">Loading products…</p>}
-      {q.isError && <p className="mt-16 text-center text-destructive">Could not load products. Try refreshing.</p>}
+      {q.isError && (
+        <div className="mt-16 rounded-lg border bg-muted/30 px-6 py-14 text-center">
+          <p className="text-xl font-semibold">Products coming soon.</p>
+          <p className="mt-2 text-muted-foreground">Ask the coach on WhatsApp for what's available.</p>
+          <Button asChild className="mt-6" variant="outline">
+            <a href={whatsappLink(`Hi ${ACADEMY.coachName}, I'm looking for cricket gear. What's available?`)} target="_blank" rel="noreferrer">
+              <MessageCircle className="mr-2 h-4 w-4" aria-hidden />
+              Ask on WhatsApp
+            </a>
+          </Button>
+        </div>
+      )}
       {!q.isPending && !q.isError && filtered.length === 0 && (
         <div className="mt-16 rounded-lg border bg-muted/30 px-6 py-14 text-center">
           <p className="text-xl font-semibold">Products coming soon.</p>

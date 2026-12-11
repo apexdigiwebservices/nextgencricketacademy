@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +22,10 @@ export const Route = createFileRoute("/trial")({
 function TrialPage() {
   const book = useServerFn(bookTrial);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const m = useMutation({ mutationFn: book });
+  const m = useMutation({
+    mutationFn: book,
+    onError: () => toast.error("Booking failed. Please try again or contact the coach on WhatsApp."),
+  });
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -86,7 +90,12 @@ function TrialPage() {
           </div>
           {errors["consent"] && <p className="text-sm text-destructive">{errors["consent"]}</p>}
         </div>
-        {m.isError && <p className="text-sm text-destructive">{m.error.message}</p>}
+        {m.isError && (
+          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            Booking failed. Please try again or{" "}
+            <a href={whatsappLink(`Hi ${ACADEMY.coachName}, I tried to book a free trial but got an error.`)} target="_blank" rel="noreferrer" className="underline underline-offset-2">message the coach on WhatsApp</a>.
+          </p>
+        )}
         <Button type="submit" size="lg" className="w-full" disabled={m.isPending}>{m.isPending ? "Booking…" : "Book my free trial"}</Button>
       </form>
     </section>

@@ -9,6 +9,7 @@ export const ACADEMY = {
   mapsUrl: "https://maps.app.goo.gl/meZtnsVd4pA8w6oQA",
   youtubeUrl: "https://youtube.com/@nextgencricketacademypune",
   siteUrl: "https://nextgencricketclub.in",
+  coachEmail: "nextgencricketacademy@gmail.com",
 };
 
 export function upiLink(amount: number, note: string): string {

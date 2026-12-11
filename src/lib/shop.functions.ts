@@ -25,18 +25,26 @@ async function shopClient(): Promise<AnyClient> {
 // ─── Public ──────────────────────────────────────────────────────────────────
 
 export const getProducts = createServerFn({ method: "GET" }).handler(async () => {
-  const db = await shopClient();
-  const { data, error } = await db
-    .from("shop_products")
-    .select("id,name,description,price_inr,category,image_url,in_stock,sort_order")
-    .eq("active", true)
-    .order("sort_order", { ascending: true })
-    .order("name", { ascending: true });
-  if (error) throw new Error("Could not load products");
-  return (data ?? []) as Array<{
-    id: string; name: string; description: string; price_inr: number;
-    category: string; image_url: string; in_stock: boolean; sort_order: number;
-  }>;
+  try {
+    const db = await shopClient();
+    const { data, error } = await db
+      .from("shop_products")
+      .select("id,name,description,price_inr,category,image_url,in_stock,sort_order")
+      .eq("active", true)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true });
+    if (error) {
+      console.error("[shop] getProducts error:", error.message);
+      return [] as Array<{ id: string; name: string; description: string; price_inr: number; category: string; image_url: string; in_stock: boolean; sort_order: number }>;
+    }
+    return (data ?? []) as Array<{
+      id: string; name: string; description: string; price_inr: number;
+      category: string; image_url: string; in_stock: boolean; sort_order: number;
+    }>;
+  } catch (err) {
+    console.error("[shop] getProducts threw:", err instanceof Error ? err.message : String(err));
+    return [] as Array<{ id: string; name: string; description: string; price_inr: number; category: string; image_url: string; in_stock: boolean; sort_order: number }>;
+  }
 });
 
 export const placeOrder = createServerFn({ method: "POST" })
