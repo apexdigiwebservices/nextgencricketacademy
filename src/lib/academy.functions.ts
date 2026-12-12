@@ -11,12 +11,8 @@ export const bookTrial = createServerFn({ method: "POST" })
     if (isTrialHoneypotFilled(data)) return { ok: true };
     const { website: _website, consent: _consent, ...booking } = data;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    // The insert trigger serializes checks per phone across server instances.
     const { error } = await supabaseAdmin.from("trial_bookings").insert({ ...booking, message: booking.message ?? null });
-    if (error) {
-      console.error("[bookTrial] insert error:", error.code, error.message);
-      throw new Error(trialBookingError(error.message));
-    }
+    if (error) throw new Error(trialBookingError(error.message));
     return { ok: true };
   });
 
