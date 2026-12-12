@@ -30,16 +30,19 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 }
 
 function createSupabaseAdminClient() {
-  const SUPABASE_URL = process.env['SUPABASE_URL'];
-  const SUPABASE_SERVICE_ROLE_KEY = process.env['SUPABASE_SERVICE_ROLE_KEY'];
+  // Nitro Cloudflare module preset sets globalThis.__env__ = env (not process.env).
+  // Read from both so the client works in CF Workers and in local dev/test.
+  const cfEnv = (globalThis as Record<string, unknown>)["__env__"] as Record<string, string> | undefined;
+  const SUPABASE_URL = process.env['SUPABASE_URL'] ?? cfEnv?.['SUPABASE_URL'];
+  const SUPABASE_SERVICE_ROLE_KEY = process.env['SUPABASE_SERVICE_ROLE_KEY'] ?? cfEnv?.['SUPABASE_SERVICE_ROLE_KEY'];
 
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     const missing = [
       ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
       ...(!SUPABASE_SERVICE_ROLE_KEY ? ['SUPABASE_SERVICE_ROLE_KEY'] : []),
     ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
-    console.error(`[Supabase] ${message}`);
+    console.error(`[Supabase] Missing environment variable(s): ${missing.join(', ')}`);
+    const message = `Service temporarily unavailable. Please try again later.`;
     throw new Error(message);
   }
 
