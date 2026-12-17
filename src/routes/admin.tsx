@@ -365,7 +365,13 @@ function ShopAdminArea({ onBack }: { onBack: () => void }) {
   const [uploadingId, setUploadingId] = useState<string | null>(null);
 
   if (q.isPending) return <p className="px-5 py-28 text-center text-muted-foreground">Loading…</p>;
-  if (q.isError) return <p className="px-5 py-28 text-center text-destructive">Couldn't load shop data.</p>;
+  if (q.isError) return (
+    <section className="mx-auto max-w-2xl px-5 py-28 text-center">
+      <h2 className="text-2xl font-bold">Shop tables not set up yet</h2>
+      <p className="mt-3 text-muted-foreground">Run <code className="rounded bg-muted px-1 py-0.5 text-sm">docs/shop-schema.sql</code> then <code className="rounded bg-muted px-1 py-0.5 text-sm">docs/shop-seed.sql</code> in your Supabase SQL editor, then reload this page.</p>
+      <Button className="mt-6" variant="outline" onClick={onBack}>← Back to Academy</Button>
+    </section>
+  );
 
   const products: ShopProduct[] = q.data.products as unknown as ShopProduct[];
   const orders: ShopOrder[] = q.data.orders as unknown as ShopOrder[];
