@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import { enrollSchema } from "@/lib/enrollment";
 import { trialSchema, isTrialHoneypotFilled, trialBookingError } from "@/lib/trial-validation";
+import { DEFAULT_FEE_INR, DEFAULT_CYCLE_DAYS } from "@/lib/fees";
 
 export const bookTrial = createServerFn({ method: "POST" })
   .inputValidator((d) => trialSchema.parse(d))
@@ -13,6 +14,57 @@ export const bookTrial = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("trial_bookings").insert({ ...booking, message: booking.message ?? null });
     if (error) throw new Error(trialBookingError(error.message));
+    return { ok: true };
+  });
+
+// ─── Fee settings ────────────────────────────────────────────────────────────
+
+export const getFeeSettings = createServerFn({ method: "GET" }).handler(async () => {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = supabaseAdmin as any;
+    const { data } = await db
+      .from("academy_settings")
+      .select("key, value")
+      .in("key", ["monthly_fee_inr", "fee_cycle_days"]);
+    const rows = (data ?? []) as { key: string; value: unknown }[];
+    const feeRow = rows.find((r) => r.key === "monthly_fee_inr")?.value;
+    const cycleRow = rows.find((r) => r.key === "fee_cycle_days")?.value;
+    return {
+      feeInr: typeof feeRow === "number" ? feeRow : DEFAULT_FEE_INR,
+      cycleDays: typeof cycleRow === "number" ? cycleRow : DEFAULT_CYCLE_DAYS,
+    };
+  } catch {
+    return { feeInr: DEFAULT_FEE_INR, cycleDays: DEFAULT_CYCLE_DAYS };
+  }
+});
+
+export const updateFeeSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      feeInr: z.number().int().min(100, "Fee must be at least ₹100").max(100_000, "Fee cannot exceed ₹1,00,000"),
+      cycleDays: z.number().int().min(7, "Cycle must be at least 7 days").max(90, "Cycle cannot exceed 90 days"),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (isAdmin !== true) throw new Error("Not allowed");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const now = new Date().toISOString();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = supabaseAdmin as any;
+    const { error } = await db
+      .from("academy_settings")
+      .upsert(
+        [
+          { key: "monthly_fee_inr", value: data.feeInr, updated_at: now, updated_by: context.userId },
+          { key: "fee_cycle_days", value: data.cycleDays, updated_at: now, updated_by: context.userId },
+        ],
+        { onConflict: "key" },
+      );
+    if (error) throw new Error("Could not save fee settings. Please try again.");
     return { ok: true };
   });
 

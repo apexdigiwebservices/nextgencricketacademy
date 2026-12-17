@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { getAdminData, markEnrollmentSeen, markPaid, setTrialStatus, updateStudent } from "@/lib/academy.functions";
+import { getAdminData, markEnrollmentSeen, markPaid, setTrialStatus, updateStudent, updateFeeSettings } from "@/lib/academy.functions";
+import { useFeeSettings } from "@/lib/fee-settings";
+import { DEFAULT_FEE_INR, DEFAULT_CYCLE_DAYS } from "@/lib/fees";
 import { getAdminShopData, upsertProduct, deleteProduct, setOrderStatus, markOrderSeen } from "@/lib/shop.functions";
 import { formatInr, customerWhatsappLink } from "@/lib/shop-validation";
 import { pageHead } from "@/lib/seo";
@@ -61,6 +63,59 @@ function AdminArea() {
   const [tab, setTab] = useState<"academy" | "shop">("academy");
   if (tab === "shop") return <ShopAdminArea onBack={() => setTab("academy")} />;
   return <AcademyAdminArea onShop={() => setTab("shop")} />;
+}
+
+function FeesCard() {
+  const { feeInr, cycleDays } = useFeeSettings();
+  const qc = useQueryClient();
+  const saveFn = useServerFn(updateFeeSettings);
+  const [inputFee, setInputFee] = useState(String(feeInr));
+  const [inputCycle, setInputCycle] = useState(String(cycleDays));
+  const [confirm, setConfirm] = useState(false);
+
+  const saveM = useMutation({
+    mutationFn: saveFn,
+    onSuccess: () => {
+      toast.success("Fee settings saved");
+      void qc.invalidateQueries({ queryKey: ["fee-settings"] });
+      setConfirm(false);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const feeNum = parseInt(inputFee, 10);
+  const cycleNum = parseInt(inputCycle, 10);
+  const valid = !isNaN(feeNum) && feeNum >= 100 && feeNum <= 100_000 && !isNaN(cycleNum) && cycleNum >= 7 && cycleNum <= 90;
+  const unchanged = feeNum === feeInr && cycleNum === cycleDays;
+
+  return (
+    <div className="mt-8 rounded-lg border bg-card p-6">
+      <h2 className="text-2xl font-semibold">Fee settings</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Current fee: ₹{feeInr.toLocaleString("en-IN")} every {cycleDays} days</p>
+      <div className="mt-4 flex flex-wrap gap-4">
+        <div className="space-y-1">
+          <Label htmlFor="fee-inr">Monthly fee (₹)</Label>
+          <Input id="fee-inr" type="number" min={100} max={100000} value={inputFee} onChange={(e) => setInputFee(e.target.value)} className="w-36" />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="fee-cycle">Cycle (days)</Label>
+          <Input id="fee-cycle" type="number" min={7} max={90} value={inputCycle} onChange={(e) => setInputCycle(e.target.value)} className="w-28" />
+        </div>
+      </div>
+      {!confirm ? (
+        <Button className="mt-4" disabled={!valid || unchanged} onClick={() => setConfirm(true)}>Save</Button>
+      ) : (
+        <div className="mt-4 rounded border border-destructive/40 bg-destructive/5 p-4">
+          <p className="text-sm font-medium">Change fee to ₹{feeNum.toLocaleString("en-IN")} every {cycleNum} days?</p>
+          <p className="mt-1 text-xs text-muted-foreground">This affects the QR code and WhatsApp message shown to all students immediately.</p>
+          <div className="mt-3 flex gap-2">
+            <Button size="sm" disabled={saveM.isPending} onClick={() => saveM.mutate({ data: { feeInr: feeNum, cycleDays: cycleNum } })}>Confirm</Button>
+            <Button size="sm" variant="outline" onClick={() => setConfirm(false)}>Cancel</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function AcademyAdminArea({ onShop }: { onShop: () => void }) {
@@ -138,6 +193,8 @@ function AcademyAdminArea({ onShop }: { onShop: () => void }) {
           aria-label="Search students and trials"
         />
       </div>
+
+      <FeesCard />
 
       <div className={`mt-8 rounded-lg border-2 p-6 ${fresh.length ? "border-destructive/60 bg-destructive/5" : "bg-card"}`}>
         <h2 className="text-2xl font-semibold">New enrollments</h2>

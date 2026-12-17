@@ -3,11 +3,11 @@ import { Target, Brain, Shield, Check } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
-import { MONTHLY_FEE_INR } from "@/lib/fees";
+import { useFeeSettings } from "@/lib/fee-settings";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => pageHead("NextGen Cricket Academy Pune — Coaching for All Ages", "NextGen Cricket Academy in Pune offers cricket coaching for every age at ₹2000 a month with no batches. Book your free trial session today.", "/"),
+  head: () => pageHead("NextGen Cricket Academy Pune — Coaching for All Ages", "NextGen Cricket Academy in Pune offers cricket coaching for every age. No batches. Book your free trial session today.", "/"),
   component: Index,
 });
 
@@ -17,9 +17,17 @@ const pillars = [
   { icon: Brain, title: "Mindset", text: "A strong mindset helps players perform at their best when it matters." },
 ];
 
-const planDetails = ["₹2000 per month", "All ages welcome", "No batches", "Fees every 30 days"];
-
 function Index() {
+  const { feeInr, cycleDays } = useFeeSettings();
+  const feeFormatted = feeInr.toLocaleString("en-IN");
+
+  const planDetails = [
+    `₹${feeFormatted} per month`,
+    "All ages welcome",
+    "No batches",
+    `Fees every ${cycleDays} days`,
+  ];
+
   return (
     <>
       <section className="relative flex min-h-[88vh] items-end overflow-hidden bg-navy text-navy-foreground">
@@ -56,8 +64,8 @@ function Index() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 md:grid-cols-2">
           <div>
             <p className="text-sm uppercase tracking-[0.25em] text-gold">One simple plan</p>
-            <h2 className="mt-3 text-4xl font-bold md:text-5xl">₹{MONTHLY_FEE_INR.toLocaleString("en-IN")}<span className="text-xl font-normal opacity-70"> / month</span></h2>
-            <p className="mt-4 max-w-md opacity-80">No batches. All ages welcome. One coaching plan at ₹2000 per month, with fees due every 30 days.</p>
+            <h2 className="mt-3 text-4xl font-bold md:text-5xl">₹{feeFormatted}<span className="text-xl font-normal opacity-70"> / month</span></h2>
+            <p className="mt-4 max-w-md opacity-80">No batches. All ages welcome. One coaching plan at ₹{feeFormatted} per month, with fees due every {cycleDays} days.</p>
             <Button asChild size="lg" className="mt-8"><Link to="/trial">Start with a free session</Link></Button>
           </div>
           <ul className="grid gap-3 self-center sm:grid-cols-2">

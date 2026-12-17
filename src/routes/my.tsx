@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label";
 import { getMyStudent, registerStudent } from "@/lib/academy.functions";
 import { enrollSchema } from "@/lib/enrollment";
 import { ACADEMY, upiLink, whatsappLink } from "@/lib/academy-config";
-import { MONTHLY_FEE_INR, daysUntilDue, monthsPracticing, nextDueDate, todayIso } from "@/lib/fees";
+import { daysUntilDue, monthsPracticing, nextDueDate, todayIso } from "@/lib/fees";
+import { useFeeSettings } from "@/lib/fee-settings";
 import { pageHead } from "@/lib/seo";
 import { startSignIn } from "@/lib/sign-in";
 
@@ -60,6 +61,7 @@ function MyPage() {
 }
 
 function StudentArea({ email, name }: { email: string | undefined; name: string }) {
+  const { feeInr, cycleDays } = useFeeSettings();
   const fetchMe = useServerFn(getMyStudent);
   const register = useServerFn(registerStudent);
   const qc = useQueryClient();
@@ -97,7 +99,7 @@ function StudentArea({ email, name }: { email: string | undefined; name: string 
     return (
       <section className="mx-auto max-w-md px-5 py-24">
         <h1 className="text-4xl font-bold">Enroll in the academy</h1>
-        <p className="mt-3 text-muted-foreground">Signing in doesn't enroll you. Enrolling starts your training at ₹{MONTHLY_FEE_INR.toLocaleString("en-IN")} every 30 days — no batches, all ages. Your practice counter and first fee date start the day you enroll.</p>
+        <p className="mt-3 text-muted-foreground">Signing in doesn't enroll you. Enrolling starts your training at ₹{feeInr.toLocaleString("en-IN")} every {cycleDays} days — no batches, all ages. Your practice counter and first fee date start the day you enroll.</p>
         <form className="mt-8 space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); enroll(); }}>
           <div className="space-y-2"><Label htmlFor="fn">Full name</Label><Input id="fn" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} />{err("full_name")}</div>
           <div className="space-y-2"><Label htmlFor="ph">Phone (WhatsApp)</Label><Input id="ph" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={16} />{err("phone")}</div>
@@ -118,11 +120,11 @@ function StudentArea({ email, name }: { email: string | undefined; name: string 
 
   const s = me.data;
   const today = todayIso();
-  const months = monthsPracticing(s.joined_on, today);
-  const due = nextDueDate(s.joined_on, s.last_paid_on);
-  const left = daysUntilDue(s.joined_on, s.last_paid_on, today);
+  const months = monthsPracticing(s.joined_on, today, cycleDays);
+  const due = nextDueDate(s.joined_on, s.last_paid_on, cycleDays);
+  const left = daysUntilDue(s.joined_on, s.last_paid_on, today, cycleDays);
   const dueText = left > 0 ? `${left} day${left === 1 ? "" : "s"} left` : left === 0 ? "Due today" : `${-left} day${left === -1 ? "" : "s"} overdue`;
-  const waText = `Hi ${ACADEMY.coachName}, this is ${s.full_name}. I've paid my NextGen fee of ₹${MONTHLY_FEE_INR} (due ${fmt(due)}). Attaching the payment screenshot.`;
+  const waText = `Hi ${ACADEMY.coachName}, this is ${s.full_name}. I've paid my NextGen fee of ₹${feeInr} (due ${fmt(due)}). Attaching the payment screenshot.`;
 
   return (
     <section className="mx-auto max-w-6xl px-5 py-16">
@@ -152,25 +154,25 @@ function StudentArea({ email, name }: { email: string | undefined; name: string 
         <div className="rounded-lg border bg-card p-7">
           <p className="text-sm text-muted-foreground">Last payment</p>
           <p className="mt-2 font-display text-3xl">{s.last_paid_on ? fmt(s.last_paid_on) : "—"}</p>
-          <p className="text-muted-foreground">₹{MONTHLY_FEE_INR.toLocaleString("en-IN")} every 30 days</p>
+          <p className="text-muted-foreground">₹{feeInr.toLocaleString("en-IN")} every {cycleDays} days</p>
         </div>
       </div>
 
       <div className="mt-10 grid gap-8 rounded-lg border bg-card p-7 md:grid-cols-[auto_minmax(0,1fr)]">
         <div className="mx-auto rounded-md bg-background p-4">
-          <QRCodeSVG value={upiLink(MONTHLY_FEE_INR, `NextGen fee ${s.full_name}`)} size={200} />
+          <QRCodeSVG value={upiLink(feeInr, `NextGen fee ${s.full_name}`)} size={200} />
         </div>
         <div className="min-w-0">
           <h2 className="text-3xl font-bold">Pay your fee</h2>
           <ol className="mt-4 space-y-2 text-muted-foreground">
-            <li>1. Scan the QR with any UPI app (GPay, PhonePe, Paytm) and pay ₹{MONTHLY_FEE_INR}.</li>
+            <li>1. Scan the QR with any UPI app (GPay, PhonePe, Paytm) and pay ₹{feeInr}.</li>
             <li>2. Take a screenshot of the successful payment.</li>
             <li>3. Tap below to open WhatsApp and send the screenshot to the coach.</li>
           </ol>
           <p className="mt-3 text-sm">UPI ID: <span className="font-medium">{ACADEMY.upiId}</span></p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild size="lg"><a href={whatsappLink(waText)} target="_blank" rel="noreferrer"><MessageCircle /> Send screenshot on WhatsApp</a></Button>
-            <Button asChild size="lg" variant="outline" className="md:hidden"><a href={upiLink(MONTHLY_FEE_INR, `NextGen fee ${s.full_name}`)}>Open UPI app</a></Button>
+            <Button asChild size="lg" variant="outline" className="md:hidden"><a href={upiLink(feeInr, `NextGen fee ${s.full_name}`)}>Open UPI app</a></Button>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">The coach marks your fee as paid once he sees the screenshot; your due date then moves 30 days ahead.</p>
         </div>

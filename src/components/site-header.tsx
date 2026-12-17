@@ -9,6 +9,7 @@ import { lovable } from "@/integrations/lovable-client";
 import { startSignIn } from "@/lib/sign-in";
 import { ACADEMY, whatsappLink } from "@/lib/academy-config";
 import { Button } from "@/components/ui/button";
+import { useFeeSettings } from "@/lib/fee-settings";
 
 const links = [
   { to: "/", label: "Academy" },
@@ -146,12 +147,13 @@ function AccountSheet({ open, onOpenChange, signedIn, session, onAuthChange }: {
 }
 
 export function SiteFooter() {
+  const { feeInr } = useFeeSettings();
   return (
     <footer className="bg-navy text-navy-foreground">
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 md:grid-cols-3">
         <div>
           <Link to="/" className="font-display text-2xl hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Next<span className="text-gold">Gen</span> Cricket Academy</Link>
-          <p className="mt-3 max-w-xs text-sm opacity-70">One programme for every age. ₹2000 a month. No batches — come when you train best.</p>
+          <p className="mt-3 max-w-xs text-sm opacity-70">One programme for every age. ₹{feeInr.toLocaleString("en-IN")} a month. No batches — come when you train best.</p>
         </div>
         <div className="flex flex-col gap-2 text-sm opacity-80">
           {links.map((l) => <Link key={l.to} to={l.to} className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{l.label}</Link>)}

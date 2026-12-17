@@ -12,6 +12,7 @@ import { bookTrial } from "@/lib/academy.functions";
 import { ACADEMY, whatsappLink } from "@/lib/academy-config";
 import { trialSchema } from "@/lib/trial-validation";
 import { pageHead } from "@/lib/seo";
+import { useFeeSettings } from "@/lib/fee-settings";
 
 export const Route = createFileRoute("/trial")({
   staticData: { sitemap: true },
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/trial")({
 });
 
 function TrialPage() {
+  const { feeInr } = useFeeSettings();
   const book = useServerFn(bookTrial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const m = useMutation({
@@ -69,7 +71,7 @@ function TrialPage() {
       <div>
         <p className="text-sm uppercase tracking-[0.25em] text-primary">First session is on us</p>
         <h1 className="mt-3 text-5xl font-bold">Book a Free Trial</h1>
-        <p className="mt-5 text-lg text-muted-foreground">Come for one full session with the coach. Any age, any level. If you love it, join for ₹2000 a month — no batches.</p>
+        <p className="mt-5 text-lg text-muted-foreground">Come for one full session with the coach. Any age, any level. If you love it, join for ₹{feeInr.toLocaleString("en-IN")} a month — no batches.</p>
       </div>
       <form onSubmit={onSubmit} className="space-y-5 rounded-lg border bg-card p-7" noValidate>
         <div hidden aria-hidden="true">
