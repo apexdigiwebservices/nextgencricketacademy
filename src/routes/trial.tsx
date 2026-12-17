@@ -70,8 +70,16 @@ function TrialPage() {
     <section className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-2">
       <div>
         <p className="text-sm uppercase tracking-[0.25em] text-primary">First session is on us</p>
-        <h1 className="mt-3 text-5xl font-bold">Book a Free Trial</h1>
-        <p className="mt-5 text-lg text-muted-foreground">Come for one full session with the coach. Any age, any level. If you love it, join for ₹{feeInr.toLocaleString("en-IN")} a month — no batches.</p>
+        <h1 className="mt-3 text-5xl font-bold leading-tight md:text-6xl">Book a Free Trial</h1>
+        <p className="mt-5 text-lg leading-relaxed text-muted-foreground">Come for one full session with the coach. Any age, any level. If you love it, join for ₹{feeInr.toLocaleString("en-IN")} a month — no batches.</p>
+        <ul className="mt-8 space-y-3 text-sm">
+          {["No payment needed to book", "Coach confirms within 24 hours", "Bring your own bat or use the academy's", "All ages and skill levels welcome"].map((item) => (
+            <li key={item} className="flex items-center gap-2 text-muted-foreground">
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs text-primary">✓</span>
+              {item}
+            </li>
+          ))}
+        </ul>
       </div>
       <form onSubmit={onSubmit} className="space-y-5 rounded-lg border bg-card p-7" noValidate>
         <div hidden aria-hidden="true">
