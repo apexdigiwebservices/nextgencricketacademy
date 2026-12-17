@@ -85,6 +85,26 @@ function Index() {
         </div>
       </section>
 
+      <section className="overflow-hidden border-t border-b bg-muted/40">
+        <div className="mx-auto grid max-w-7xl items-center gap-0 md:grid-cols-2">
+          <img
+            src="/images/bowling-action-400.webp"
+            alt="Player bowling in the nets at NextGen Cricket Academy, Pune"
+            loading="lazy"
+            decoding="async"
+            width={400}
+            height={866}
+            className="h-80 w-full object-cover object-top md:h-full md:max-h-[520px]"
+          />
+          <div className="px-8 py-12 md:px-12">
+            <p className="text-sm uppercase tracking-[0.25em] text-primary">Training at NextGen</p>
+            <h2 className="mt-3 text-3xl font-bold leading-tight md:text-4xl">The nets. The coach. The reps.</h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground">Every session at NextGen is one-on-one with Coach Pravin. No batches, no waiting — just focused work on your game at a time that suits you.</p>
+            <Button asChild size="lg" className="mt-8"><Link to="/trial">Book a free trial session</Link></Button>
+          </div>
+        </div>
+      </section>
+
       <section className="bg-navy text-navy-foreground">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 md:grid-cols-2">
           <div>

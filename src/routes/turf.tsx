@@ -21,11 +21,24 @@ const WHATSAPP_MSG =
 function TurfPage() {
   return (
     <section className="mx-auto max-w-5xl px-5 py-20">
-      <p className="text-sm uppercase tracking-[0.25em] text-primary">Hire the ground</p>
-      <h1 className="mt-3 text-5xl font-bold">Book the Turf</h1>
-      <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
-        Available for private practice, matches and group sessions. Contact the coach to check availability and pricing.
-      </p>
+      <div className="grid gap-10 md:grid-cols-2 md:items-start">
+        <div>
+          <p className="text-sm uppercase tracking-[0.25em] text-primary">Hire the ground</p>
+          <h1 className="mt-3 text-5xl font-bold">Book the Turf</h1>
+          <p className="mt-5 text-lg text-muted-foreground">
+            Available for private practice, matches and group sessions. Contact the coach to check availability and pricing.
+          </p>
+        </div>
+        <img
+          src="/images/nets-facility-224.webp"
+          alt="NextGen Cricket Academy practice nets in Pune"
+          loading="lazy"
+          decoding="async"
+          width={224}
+          height={484}
+          className="mx-auto w-full max-w-xs rounded-xl object-cover shadow-md md:max-w-sm"
+        />
+      </div>
 
       <ul className="mt-10 grid gap-3 sm:grid-cols-2">
         {[

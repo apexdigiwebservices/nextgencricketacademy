@@ -9,6 +9,8 @@ permission to use may be published. Photos of children with identifiable faces r
 | `public/hero.jpg` | Home page hero background | Coach Pravin's own photo | No | — |
 | `public/coach.jpg` | Coach page portrait | Coach Pravin's own photo | No | — |
 | `public/tournament.jpg` | Tournament page background | Coach Pravin's own photo | No | — |
+| `public/images/bowling-action-*.webp` | Home page training section | Coach Pravin's own photo (from Google Maps listing, coach is photographer) | No — player photographed from behind | — |
+| `public/images/nets-facility-*.webp` | Turf booking page | Coach Pravin's own photo (from Google Maps listing, coach is photographer) | No | — |
 
 ---
 
