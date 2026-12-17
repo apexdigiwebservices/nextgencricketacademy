@@ -110,7 +110,7 @@ function StudentArea({ email, name }: { email: string | undefined; name: string 
             </div>
             {err("consent")}
           </div>
-          {reg.isError && <p className="text-sm text-destructive">{reg.error.message}</p>}
+          {reg.isError && <p className="text-sm text-destructive">Enrollment failed. Please try again or contact the coach on WhatsApp.</p>}
           <Button type="submit" className="w-full" disabled={reg.isPending}>{reg.isPending ? "Enrolling…" : "Enroll now"}</Button>
         </form>
         <div className="mt-8">{accountBar}</div>
