@@ -53,6 +53,7 @@ function ContactPage() {
   );
 
   return (
+    <>
     <section className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-2">
       <div>
         <p className="text-sm uppercase tracking-[0.25em] text-primary">Get in touch</p>
@@ -110,5 +111,19 @@ function ContactPage() {
         )}
       </div>
     </section>
+
+    <div className="border-t">
+      <iframe
+        title="NextGen Cricket Academy location"
+        src={ACADEMY.mapsEmbed}
+        width="100%"
+        height="380"
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        className="block w-full border-0"
+        aria-label="Map showing NextGen Cricket Academy in Pune"
+      />
+    </div>
+    </>
   );
 }
